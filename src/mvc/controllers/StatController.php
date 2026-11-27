@@ -1,20 +1,25 @@
 <?php
 
-/** StatController
- * 
+/**
+ * StatController
+ *
  * Controlador para gestionar estadísticas de visitas a las URL.
- * 
+ *
  * Última revisión: 15/01/2025
- * 
+ *
  * @author Robert Sallent <robertsallent@gmail.com>
- * 
- * @since v1.5.1 se pueden exportar las estadísticas
+ *
+ * @since 1.5.1 se pueden exportar las estadísticas
  */
 
 class StatController extends Controller{
     
     
-    /** Operación por defecto, redirige al método list(). */
+    /**
+     * Operación por defecto, redirige al método list().
+     *
+     * @return Response
+     */
     public function index():Response{
         return $this->list();          // redirige al método $list
     }
@@ -23,8 +28,9 @@ class StatController extends Controller{
     
     /**
      * Listado de estadísticas, con paginación.
-     * 
+     *
      * @param int $page número de página.
+     * @return Response
      */
     public function list(int $page = 1):Response{
         
@@ -94,9 +100,10 @@ class StatController extends Controller{
       
     /**
      * Elimina una estadística de la base de datos.
-     * 
+     *
      * @param int $id identificador de la estadística a eliminar.
-     * 
+     *
+     * @return Response
      * @throws Exception en caso de que no se pueda eliminar de la BDD.
      */
     public function destroy(int $id = 0):Response{
@@ -113,6 +120,9 @@ class StatController extends Controller{
 
             // si estamos en modo DEBUG, relanzamos la excepción hacia el Kernel
             if(DEBUG) throw $e;
+
+            // El controlador consume la excepción al redirigir al listado.
+            ErrorHandler::report($e);
             
             return redirect("/Stat/list");
         }
@@ -123,6 +133,7 @@ class StatController extends Controller{
     /**
      * Vacía la tabla de estadísticas de la base de datos.
      *
+     * @return Response
      * @throws Exception si no puede vaciar la tabla.
      */
     public function clear():Response{
@@ -141,6 +152,9 @@ class StatController extends Controller{
             
             // si estamos en modo DEBUG, relanzamos la excepción hacia el Kernel
             if(DEBUG) throw $e;
+
+            // El controlador consume la excepción al redirigir al listado.
+            ErrorHandler::report($e);
                 
             return redirect("/Stat/list");
         }

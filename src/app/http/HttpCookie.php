@@ -7,9 +7,9 @@
  *
  *   Última mofidicación: 06/10/2025
  *
- *   @author Robert Sallent <robertsallent@gmail.com>
- *   @since v1.2.2
- *   @since v2.1.0 añadido el parámetro $default al método get()
+ * @author Robert Sallent <robertsallent@gmail.com>
+ * @since 1.2.2
+ * @since 2.1.0 añadido el parámetro $default al método get()
  */
 class HttpCookie{
     
@@ -60,11 +60,11 @@ class HttpCookie{
     
     /**
      * Recupera el valor de una cookie,
-     * 
+     *
      * @param string $name nombre de la cookie a recuperar
-     * @param ?string $default valor por defecto
-     * 
-     * @return string|NULL valor recuperado o null si no existe la cookie
+     * @param string|null $default valor por defecto
+     *
+     * @return string|null valor recuperado o null si no existe la cookie
      */
     public static function get(
         string $name,

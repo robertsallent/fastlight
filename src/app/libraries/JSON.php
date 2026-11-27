@@ -7,7 +7,7 @@
  *
  *   Última mofidicación: 08/04/2026
  *
- *   @author Robert Sallent <robert@fastlight.org>
+ * @author Robert Sallent <robert@fastlight.org>
  */
 
 class JSON{
@@ -15,10 +15,10 @@ class JSON{
     /**
      * Codifica objetos o arrays en JSON.
      *
-     * @param mixed $objetos los datos a pasar a JSON.
+     * @param mixed $datos los datos a pasar a JSON.
      * @param bool $exceptions permite indicar si se deben lanzar excepciones ante un fallo o no.
      * @param bool $pretty permite indicar si queremos usar tabuladores y saltos de línea para una impresión amigable.
-     * 
+     *
      * @return string el texto con los datos codificados en JSON.
      */
     public static function encode(
@@ -41,7 +41,7 @@ class JSON{
      * @param string $class clase a la que queremos convertir los objetos de primer nivel de profindidad.
      * @param bool $exceptions permite indicar si se deben lanzar excepciones ante un fallo o no.
      *
-     * @return array el listado de objetos recuperados.
+     * @return array|null el listado de objetos recuperados.
      */
     
     public static function decode(
@@ -52,8 +52,9 @@ class JSON{
         
         $lista = json_decode($json, false, 512, $exceptions? JSON_THROW_ON_ERROR : 0);
         
-        // si hay error de sintaxis y no había que lanzar excepciones...
-        if(json_last_error()) return NULL;
+        // JSON_THROW_ON_ERROR no actualiza el estado global de json_last_error().
+        if(!$exceptions && json_last_error() !== JSON_ERROR_NONE)
+            return null;
         
         // siempre recuperaremos una lista de objetos (por uniformidad)
         // si lo recuperado no es un array, lo metemos en uno

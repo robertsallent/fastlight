@@ -1,16 +1,17 @@
 <?php
 
-/** 
+/**
  * Clase Stat.
  *
  * Modelo responsable de guardar las estadísticas de visitas a las URLs.
  *
- * @author: Robert Sallent <robert@juegayestudia.com>
- * 
  * Última revisión: 15/09/2025
- * 
- * @since v1.4.1
- * @since v2.0.5 el método saveOrIncrement() puede recibir el parámetro adicional $queryString
+ *
+ * @author Robert Sallent <robert@juegayestudia.com>
+ *
+ *
+ * @since 1.4.1
+ * @since 2.0.5 el método saveOrIncrement() puede recibir el parámetro adicional $queryString
  */
 
 
@@ -21,9 +22,8 @@ class Stat extends Model{
     
     /**
      * Comprueba si la estadística de visitas existe para la URL indicada
-     * 
+     *
      * @param string $url la URL a comprobar
-     * @param bool $queryString false para no distinguir URLs a un mismo sitio pero con parámetros adicionales distintos
      * @return bool true si ya está guardada esa estadística en la tabla
      */
     private static function statExists(
@@ -36,9 +36,8 @@ class Stat extends Model{
     
     /**
      * Permite crear un nuevo objeto Stat y guardarlo en base de datos.
-     * 
-     * @param string $url    url de la estadística
-     * @param bool $queryString false para no distinguir URLs a un mismo sitio pero con parámetros adicionales distintos
+     *
+     * @param string $url url de la estadística
      * @return int número de visitas a la URL (1)
      */
     private static function add(

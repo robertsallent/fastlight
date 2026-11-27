@@ -1,26 +1,27 @@
 <?php
      
-/** Clase DB
- * 
+/**
+ * Clase DB
+ *
  * Simplifica la tarea de conexión y realización de consultas con la BDD.
  * Utiliza la extensión PDO y recupera la configuración indicada en el fichero config.php.
- * 
+ *
  * Última revisión: 10/03/2026.
- * 
+ *
  * @author Robert Sallent <robert@fastlight.org>
- * @since v2.4.0 renovación de las clases DB
-*/
+ * @since 2.4.0 renovación de las clases DB
+ */
 
 class DB{ 
     
-    /** @var ?PDO conexión con la Base de Datos. */
+    /** @var PDO|null conexión con la Base de Datos. */
     protected static ?PDO $connection = null; 
        
     
     /**
      * Getter para la propiedad connection.
      *
-     * @return ?PDO conexión con la base de datos
+     * @return PDO|null conexión con la base de datos
      */
     public static function getConnection():?PDO{
         return self::$connection;
@@ -31,7 +32,7 @@ class DB{
      * Método que conecta con la BDD o recupera la conexión si ya estaba establecida
      * con anterioridad.
      *
-     * @throws DatabaseException si no se puede conectar o establecer el charset.
+     * @throws ConnectionException Si PDO no puede abrir la conexión.
      * @return PDO la conexión con la BDD.
      */
     public static function get():PDO{
@@ -54,7 +55,7 @@ class DB{
                                 <br><b>USER:</b>: ".DB_USER."
                                 <br><b>PASS:</b>: -- hidden --";
                 
-                throw new ConnectionException($message);
+                throw new ConnectionException($message, 0, $e);
             }           
         }
         return self::$connection; // retorna la conexión 
@@ -63,8 +64,8 @@ class DB{
     
     /**
      * Retorna el último mensaje de error producido en la BDD
-     * 
-     * @return ?string
+     *
+     * @return string|null
      */
     public static function errorMessage():?string{
         return self::get()->errorInfo()[2];
@@ -75,36 +76,31 @@ class DB{
     // -------------------------------------------------------------
     
     /**
-     * Realiza la consulta a la BDD y evalúa si se produjeron errores.
-     * Es compatible con versiones anteriores a PHP 8.1
+     * Ejecuta una consulta y conserva el error de PDO si falla.
      *
-     * @param string $consulta consulta SQL a realizar contra la BDD.
-     * @throws SQLException si falla la ejecución de la consulta
-     * @return mysqli_result|boolean
+     * @param string $consulta Sentencia SQL que se quiere ejecutar.
+     * @return PDOStatement Resultado de la consulta.
+     * @throws ConnectionException Si no se puede obtener la conexión.
+     * @throws SQLException Si la consulta falla.
      */
     public static function query(string $consulta){
+        // Un fallo de conexión debe conservar su tipo y su causa.
+        $connection = self::get();
+        $previous = null;
+
         try{
-            // recupera la conexión y realiza la consulta
-            $resultado = self::get()->query($consulta);
-            
-            // compatibilidad con PHP<8.1 lanza excepción si algo falla
-            if($resultado === false) 
-                throw new SQLException();
-            
-            return $resultado; // si todo fue bien, retorna el resultado de la consulta
-            
-        // si algo falla, pillamos la excepción y lanzamos otra con info personalizada
-        }catch(Throwable $e){
-            if(DEBUG){
-                // error detallado (muestra la consulta y el mensaje que viene de la BDD)
-                $mensaje = "<h3>ERROR EN LA CONSULTA</h3>"; 
-                $mensaje .= "<p><b>$consulta</b></p>";    // mostrará la consulta
-                $mensaje .= "<p>".(self::get()->errorInfo()[2])."</p>";  // mostrará el mensaje de error
-                throw new SQLException($mensaje);
-            }else
-                // muestra un error genérico (para no mostrar detalles en producción)
-                throw new SQLException("Error al realizar la operación sobre la base de datos.");
+            $result = $connection->query($consulta);
+            if($result !== false)
+                return $result;
+        }catch(Throwable $error){
+            $previous = $error;
         }
+
+        $message = 'Error al realizar la operación sobre la base de datos.';
+        if(DEBUG)
+            $message .= ' Consulta: '.$consulta.'. '.($previous?->getMessage() ?? $connection->errorInfo()[2]);
+
+        throw new SQLException($message, 0, $previous);
     }
             
     
@@ -115,7 +111,7 @@ class DB{
      * @param string $consulta consulta SQL a realizar.
      * @param string $class tipo de entidad que queremos recuperar (opcional, por defecto stdClass).
      * @throws SQLException si se produce un error en la consulta.
-     * @return ?object la entidad recuperada o NULL si no se encontró.
+     * @return object|null la entidad recuperada o NULL si no se encontró.
      */
     public static function select(
         string $consulta, 

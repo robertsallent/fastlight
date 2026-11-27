@@ -15,6 +15,12 @@
 
 // al usar namespaces, llegará el nombre plenamente cualificado,
 // esto es el namespace y el nombre de la clase.
+/**
+ * Convierte el nombre cualificado de una clase en una ruta PHP y carga el fichero.
+ *
+ * @param string $clase
+ * @return void
+ */
 function load(string $clase = ''){
    
     // reemplaza las contrabarras por barras y añade la extensión

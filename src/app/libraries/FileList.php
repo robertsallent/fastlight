@@ -8,10 +8,9 @@
  * Última mofidicación: 10/10/2025.
  *
  * @author Robert Sallent
- * 
- * @since v1.7.4 añadido el método getFiles() y el método estático files().
- * @since v2.1.3 añadidos el método getFileNames() y el método estático fileNames()
  *
+ * @since 1.7.4 añadido el método getFiles() y el método estático files().
+ * @since 2.1.3 añadidos el método getFileNames() y el método estático fileNames()
  */
    
 class FileList{
@@ -33,8 +32,9 @@ class FileList{
     
     /**
      * Setter para la propiedad directory
-     * 
+     *
      * @param string $directory directorio al que queremos cambiar
+     * @return void
      */
     public function setDirectory(string $directory){
         $this->directory = $directory;
@@ -53,13 +53,13 @@ class FileList{
     
     
     /**
-     * Recupera la lista de entradas en el directorio de trabajo. 
-     * Recupera un array de strings (rutas). 
+     * Recupera la lista de entradas en el directorio de trabajo.
+     * Recupera un array de strings (rutas).
      * Para filtrar, puede recibir una expresión regular o un listado de extensiones
-     * 
-     * @param string|array $matches expresión regular o lista de extensiones
+     *
+     * @param string|array|null $matches expresión regular o lista de extensiones
      * @param bool $specialEntries permite indicar si queremos que aparezcan el . y el ..
-     * 
+     *
      * @return array listado de entradas de directorio coincidentes con los filtros aplicados, ordenadas alfabéticamente
      */
     public function getEntries(
@@ -113,7 +113,7 @@ class FileList{
      * Para filtrar, puede recibir una expresión regular o un listado de extensiones
      *
      * @param bool $extension true para nombres de fichero con extensión o false para solamente el nombre de fichero sin extensión
-     * @param string|array $matches expresión regular o lista de extensiones
+     * @param string|array|null $matches expresión regular o lista de extensiones
      * @param bool $specialEntries permite indicar si queremos que aparezcan el . y el ..
      *
      * @return array listado de entradas de directorio coincidentes con los filtros aplicados, ordenadas alfabéticamente
@@ -143,7 +143,7 @@ class FileList{
     /**
      * Método  que permite recuperar el listado de directorio a modo de array de objetos de tipo File.
      *
-     * @param array|string $matches expresión regular o array de extensiones
+     * @param array|string|null $matches expresión regular o array de extensiones
      *
      * @return array lista de entradas coincidentes
      */  
@@ -168,13 +168,13 @@ class FileList{
     /**
      * Método estático que permite recuperar el listado de ficheros del directorio
      * con o sin filtros. Recupera un array de strings (rutas).
-     * 
+     *
      * Es una alternativa más simple al uso del método de objeto getEntries().
-     * 
+     *
      * @param string $directorio directorio de trabajo
-     * @param array|string $matches expresión regular o array de extensiones
+     * @param array|string|null $matches expresión regular o array de extensiones
      * @param bool $specialEntries permite indicar si queremos que aparezcan el . y el ..
-     * 
+     *
      * @return array lista de entradas coincidentes
      */ 
     public static function get(
@@ -193,7 +193,7 @@ class FileList{
      * Recupera un array de objetos de tipo File.
      *
      * @param string $directorio directorio de trabajo
-     * @param array|string $matches expresión regular o array de extensiones
+     * @param array|string|null $matches expresión regular o array de extensiones
      *
      * @return array lista de entradas coincidentes
      */ 
@@ -210,13 +210,13 @@ class FileList{
     
     /**
      * Método estático que recupera la lista de nombres de fichero en el directorio de trabajo.
-     * 
+     *
      * Recupera un array de strings (nombres de fichero).
      * Para filtrar, puede recibir una expresión regular o un listado de extensiones
      *
      * @param bool $extensions true para nombres de fichero con extensión o false para solamente el nombre de fichero sin extensión
      * @param string $directorio directorio de trabajo
-     * @param string|array $matches expresión regular o lista de extensiones
+     * @param string|array|null $matches expresión regular o lista de extensiones
      * @param bool $specialEntries permite indicar si queremos que aparezcan el . y el ..
      *
      * @return array listado de entradas de directorio coincidentes con los filtros aplicados, ordenadas alfabéticamente

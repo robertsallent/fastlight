@@ -38,16 +38,21 @@
            				<li><a href='/Test'>Ejecución de tests</a>.</li>
 						<?php } ?>
 						
-						<?php if(Login::isAdmin()){ ?>
-           				<!-- <li><a href='/Admin/exportdb'>Descargar backup de la BDD (Linux)</a>.</li>  --> 
-           				<li><a href='/Admin/exportdbzip'>Descargar backup de la BDD en ZIP (Linux)</a>.</li>
-						<?php } ?>
         			</ul>
         			
-        			<?php if(Login::isAdmin()){ ?>
-        			<p class="caution">Para poder exportar la base de datos, el usuario debe tener 
-        			<b>permiso de SELECT y LOCK TABLES</b> y, si hay vistas también necesita <b>SHOW VIEW</b> .</p>
-        			<?php } ?>
+					<?php if(Login::isAdmin()){ ?>
+					<h3>Backup de la base de datos</h3>
+					<?php // La contraseña de la cuenta confirma la operación. El ZIP utiliza su propia clave. ?>
+
+					<p class="info" for="backup-password">Introduce tu clave de administrador para descargar el backup. 
+						Desencripta el fichero zip con la clave indicada en el fichero de configuración.
+					</p>
+					<form class="p0 m0 no-border" method="post" action="/Admin/exportdbzip">
+						<?= csrf() ?>
+						<input class="medium" id="backup-password" type="password" name="password" autocomplete="current-password" required>
+						<button class="button w200px phone100" type="submit">Descargar backup cifrado</button>
+					</form>
+					<?php } ?>
         			
         		</section>
         		

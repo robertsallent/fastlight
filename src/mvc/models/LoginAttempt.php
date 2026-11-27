@@ -5,15 +5,20 @@
  *
  * Representa los intentos fallidos de identificación.
  *
- * @author Robert Sallent <robert@fastlight.org>
- * @since v2.15.0
- * 
  * Última revisión: 10/10/2026
+ *
+ * @author Robert Sallent <robert@fastlight.org>
+ * @since 2.15.0
  */
 
 class LoginAttempt extends Model{
 
     // tabla de la base de datos asociada a este modelo
+    /**
+     * Tabla que almacena los intentos de inicio de sesión.
+     *
+     * @var string
+     */
     protected static string $table = 'login_attempts';
 
 

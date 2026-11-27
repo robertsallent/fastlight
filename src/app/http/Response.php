@@ -1,16 +1,16 @@
 <?php
 
-/** Response
+/**
+ * Response
  *
  * Respuestas HTTP
  *
  * Última modificación: 06/10/2025
  *
  * @author Robert Sallent <robert@fastlight.org>
- * @since v0.9.13
- * @since v1.5.0 eliminados los métodos toXmlResponse y toJsonResponse (ya no son necesarios).
- * 
-  */
+ * @since 0.9.13
+ * @since 1.5.0 eliminados los métodos toXmlResponse y toJsonResponse (ya no son necesarios).
+ */
 
 class Response{
         
@@ -29,24 +29,27 @@ class Response{
     /** @var string $timestamp fecha y hora de la respuesta */
     public string $timestamp;  
     
-    /** var string $debug información adicional para el modo debug */
+    /**
+     * var string $debug información adicional para el modo debug
+     *
+     * @var string
+     */
     protected string $debug = '';
        
-    /** @var HttpHeaderBag $headers cabeceras HTTP que se deben incluir en la respuesta */
+    /** @var HttpHeaderBag|null $headers cabeceras HTTP que se deben incluir en la respuesta */
     protected static ?HttpHeaderBag $headers = null;
     
-    /** @var HttpCookieBag $cookies cookies para añadir en la respuesta */
+    /** @var HttpCookieBag|null $cookies cookies para añadir en la respuesta */
     protected static ?HttpCookieBag $cookies = null;
     
     
   
     /**
      * Constructor de Response
-     * 
+     *
      * @param string $contentType tipo de contenido
      * @param int $httpCode código HTTP
      * @param string $status frase correspondiente al estado
-     * @param string $content contenido en el body de la respuesta
      */
     public function __construct(
         string $contentType = 'text/html',
@@ -85,6 +88,7 @@ class Response{
      * Setter de version
      *
      * @param string $version versión HTTP de la respuesta
+     * @return void
      */
     public function setVersion(string $version){
         $this->version = $version;
@@ -104,8 +108,9 @@ class Response{
     
     /**
      * Setter de status
-     * 
+     *
      * @param string $status mensaje de estado
+     * @return void
      */
     public function setStatus(string $status){
         $this->status = $status;
@@ -115,7 +120,7 @@ class Response{
     /**
      * Getter de httpCode
      *
-     * @return int $httpCode
+     * @return string Código de estado HTTP.
      */
     public function getHttpCode():string{
         return $this->httpCode;
@@ -124,8 +129,9 @@ class Response{
       
     /**
      * Setter de httpCode
-     * 
+     *
      * @param int $httpCode el código HTTP de estado
+     * @return void
      */
     public function setHttpCode(int $httpCode){
         $this->httpCode = $httpCode;
@@ -143,8 +149,9 @@ class Response{
     
     /**
      * Setter de contentType
-     * 
+     *
      * @param string $contentType el tipo MIME del contenido
+     * @return void
      */
     public function setContentType(string $contentType){
         $this->contentType = $contentType;
@@ -167,8 +174,8 @@ class Response{
      * @param string $path ruta para la que se debe adjuntar la cookie
      * @param string $domain dominio
      * @param bool $secure transmitir solo por https
-     * @param bool $httponly accesible solo en el lado del servidor
-     *
+     * @param bool $httpOnly accesible solo en el lado del servidor
+     * @return void
      */
     public static function addCookie(
         string $name,
@@ -196,7 +203,7 @@ class Response{
      * @param string $header
      * @param bool $replace
      * @param int $responseCode
-     *
+     * @return void
      */
     public static function addHeader(
         string $header,
@@ -220,9 +227,9 @@ class Response{
  */
       
     /**
-     *  Añade a la respuesta los encabezados y las cookies. 
-     * 
-     *  @return Response el mismo objeto Response.
+     *  Añade a la respuesta los encabezados y las cookies.
+     *
+     * @return Response el mismo objeto Response.
      */
     protected function prepare():Response{
               
@@ -254,66 +261,41 @@ class Response{
     
     
     /**
-     * Actualiza el código HTTP y el estado de la Response en función de un error.
-     * Este método es invocado por las clases App y Api.
+     * Asigna el estado HTTP correspondiente al tipo de la excepción.
      *
-     * @param Throwable $t la excepción o error producidos
+     * Las subclases conservan el estado de su familia. La excepción original
+     * aporta el archivo y la línea para el diagnóstico.
      *
-     * @return Response retorna la propia response, para permitir el chaining
+     * @param Throwable $t Excepción o error producido durante la petición.
+     * @return Response La propia respuesta, para encadenar operaciones.
      */
     public function evaluateError(Throwable $t):Response{
+        [$this->httpCode, $this->status] = match(true){
+            $t instanceof ApiException => [400, 'BAD REQUEST'],
+            $t instanceof NotIdentifiedException,
+            $t instanceof ForbiddenException => [403, 'FORBIDDEN'],
+            $t instanceof LoginException,
+            $t instanceof AuthException => [401, 'NOT AUTHORIZED'],
+            $t instanceof NothingToFindException,
+            $t instanceof NotFoundException => [404, 'NOT FOUND'],
+            $t instanceof MethodNotAllowedException => [405, 'METHOD NOT ALLOWED'],
+            $t instanceof CsrfException => [419, 'PAGE EXPIRED'],
+            $t instanceof ValidationException => [422, 'UNPROCESSABLE ENTITY'],
+            default => [500, 'INTERNAL SERVER ERROR'],
+        };
 
-        // Prepara el código y status en función del tipo de error
-        switch(get_class($t)){
-            
-            case 'JsonException':
-            case 'ApiException':        $this->httpCode = 400;
-                                        $this->status = 'BAD REQUEST';
-            break;
-            
-            case 'LoginException':
-            case 'AuthException':       $this->httpCode = 401;
-                                        $this->status = 'NOT AUTHORIZED';
-            break;
-            
-            case 'NotIdentifiedException':
-            case 'ForbiddenException':  $this->httpCode = 403;
-                                        $this->status = 'FORBIDDEN';
-            break;
-            
-            case 'NothingToFindException':
-            case 'NotFoundException':   $this->httpCode = 404;
-                                        $this->status = 'NOT FOUND';
-            break;
-            
-            case 'MethodNotAllowedException':   $this->httpCode = 405;
-                                                $this->status = 'METHOD NOT ALLOWED';
-            break;
-            
-            case 'CsrfException':       $this->httpCode = 419;
-                                        $this->status = 'PAGE EXPIRED';
-            break;
-            
-            case 'ValidationException': $this->httpCode = 422;
-                                        $this->status = 'UNPROCESSABLE ENTITY';
-            break;
-            
-            default:                    $this->httpCode = 500;
-                                        $this->status = 'INTERNAL SERVER ERROR';
-        }
-        
-        
-        // en modo DEBUG se anexa más información
-        if(DEBUG)
-            $this->debug = " En fichero ".$t->getFile()." línea ".$t->getLine();
-            
-        // retorna la propia respuesta, para permitir chaining
+        $this->debug = defined('DEBUG') && DEBUG
+            ? ' En fichero '.$t->getFile().' línea '.$t->getLine()
+            : '';
+
         return $this;
     }
     
    
     /**
      * prepara y genera la respuesta
+     *
+     * @return void
      */
     public function send(){
         $this->prepare();

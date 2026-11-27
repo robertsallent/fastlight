@@ -2,28 +2,27 @@
 
 /**
  * Clase Image, para realizar operaciones con imágenes mediante la extensión GD
- * 
- * @author Robert Sallent 
- * 
- * @since v2.0.5 nuevo método scaleAndCrop() que escala y recorta una imagen a la resolución deseada, desde el centro y manteniendo la proporción
- * @since v2.14.0 nuevo método rotate() que permite rotar una imagen un número determinado de grados.
  *
+ * @author Robert Sallent
+ *
+ * @since 2.0.5 nuevo método scaleAndCrop() que escala y recorta una imagen a la resolución deseada, desde el centro y manteniendo la proporción
+ * @since 2.14.0 nuevo método rotate() que permite rotar una imagen un número determinado de grados.
  */
 class Image{
 
    
 /**
  * Escala y recorta una imagen a un tamaño dado
- * 
+ *
  * Ejemplo de uso: genera un thumbnail de 300x300 recortado al centro
- * Image::scaleAndCrop("foto.jpg", "thumb.jpg", 300, 300); 
- * 
+ * Image::scaleAndCrop("foto.jpg", "thumb.jpg", 300, 300);
+ *
  * @param string $rutaOrigen rutal del fichero original
  * @param int $anchoFinal ancho final de la imagen
  * @param int $altoFinal alto final de la imagen
- * @param ?string $rutaDestino ruta final del fichero o NULL para sobreescribir el fichero en $rutaOrigen
- *  
- * @return boolean
+ * @param string|null $rutaDestino ruta final del fichero o NULL para sobreescribir el fichero en $rutaOrigen
+ *
+ * @return bool
  */
     public static function scaleAndCrop(
         string $rutaOrigen, 

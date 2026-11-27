@@ -26,7 +26,7 @@
 }
 
 /* Elementos que no deben ser visibles en las páginas impresas -------------------------------------------------------*/
-#login-bar, #login, #logout, #main-menu, #breadcrumbs, #filtro, #main-footer, #version, 
+#login-bar, #login, #logout, #main-menu, #breadcrumbs, #main-footer, #version,
 .modal, .info, .pc,
 .button, .button-light, .button-success, .button-warning, .button-danger, .button-light, .button-light-success, .button-light-warning, .button-light-danger{
 	display:none !important;

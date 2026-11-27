@@ -1,47 +1,224 @@
-/* 
-	FICHERO CON ESTILO OSCURO DE FASTLIGHT
-	
-	Autor: Robert Sallent
-	Última revisión: 19/07/2023
-*/
+@charset "UTF-8";
 
+/*
+ * Tema oscuro de FastLight.
+ * Autor: Robert Sallent
+ *
+ * Hereda la estructura y los tamaños de Base. Las hojas compartidas de
+ * tableta, móvil e impresión se cargan desde la plantilla.
+ */
+@import url("base.css");
 
-@import 'base.css';
+:root{
+	color-scheme: dark;
 
-:root {
-  --primary-bg-color: rgb(40, 80, 120);
-  --primary-font-color: rgb(255, 255, 255);
-  --primary-soft-color: rgb(100, 120, 180);
-  
-  --secondary-bg-color: rgb(20, 120, 80);
-  --secondary-font-color: rgb(255, 255, 255);
-  --secondary-soft-color: rgb(80, 160, 100);
+	/* Superficies, texto y separación entre elementos. */
+	--bg-color: #1e2835;
+	--main-bg-color: #151d28;
+	--font-color: #e4ebf4;
+	--border-color: #4b5f76;
+	--border-color-light: #394b60;
+	--shadow-color: rgb(0 0 0 / 45%);
+	--font-shadow-color: rgb(0 0 0 / 60%);
+	--a-color: #a1caff;
+	--code-color: #b6c9ff;
+	--selected-bg-color: #2e435b;
 
-  --shadow-color: rgba(160, 160, 160, 0.3);
-  --font-shadow-color: rgba(0, 0, 0, 0.3);
-  
-  --bg-color: rgb(100, 100, 120);
-  --font-color: rgb(220, 220, 220);
-  --border-color:  rgb(20, 20, 20);
-  
-  --a-color: rgb(100, 140, 220);
-  
-  --main-bg-color: rgb(120, 120, 125);
-  
-  --th-bg-color: rgb(60, 100, 160);
-  --th-font-color: rgb(255, 255, 255);
-  
-  --td-odd-bg-color: var(--bg-color);
-  --td-even-bg-color: rgb(90, 90, 90);
-    
-  --tfoot-bg-color: rgb(120, 120, 120);
-  --tfoot-font-color: rgb(255, 255, 255);
-    
-  --form-bg-color: var(--bg-color);
-  --input-bg-color: rgb(160, 160, 160);
-  
-  --footer-bg-color: rgba(60, 60, 60, 0.85);
-  --modal-bg-color: rgba(120, 120, 120, 0.85);
-    
+	/* Azules y verdes de Base ajustados para el texto claro. */
+	--primary-bg-color: #294968;
+	--primary-font-color: #f5f8fc;
+	--primary-soft-color: #3a6086;
+	--secondary-bg-color: #275746;
+	--secondary-font-color: #f0faf5;
+	--secondary-soft-color: #356b57;
+	--alternative-bg-color: #345476;
+
+	/* Listados, campos y capas superpuestas. */
+	--th-bg-color: var(--alternative-bg-color);
+	--th-font-color: var(--primary-font-color);
+	--td-odd-bg-color: var(--bg-color);
+	--td-even-bg-color: #253343;
+	--tfoot-bg-color: #2b4058;
+	--tfoot-font-color: var(--primary-font-color);
+	--form-bg-color: #222e3d;
+	--input-bg-color: #141e2a;
+	--input-border-color: #6c819a;
+	--placeholder-color: #a9b8ca;
+	--footer-bg-color: #25384e;
+	--modal-bg-color: rgb(9 14 22 / 78%);
+
+	/* Los avisos comparten tono con los botones y los iconos. */
+	--success-bg-color: #275943;
+	--success-font-color: #e2f7e9;
+	--success-btn-color: #2a624a;
+	--success-btn-hover-color: #337657;
+	--success-accent-color: #a3e2be;
+	--warning-bg-color: #5c461f;
+	--warning-font-color: #fff0cf;
+	--warning-btn-color: #725421;
+	--warning-btn-hover-color: #83622a;
+	--warning-accent-color: #ffd992;
+	--danger-bg-color: #743b47;
+	--danger-font-color: #ffedf0;
+	--danger-btn-color: #7e4050;
+	--danger-btn-hover-color: #964d5e;
+	--danger-accent-color: #ffb1bf;
 }
 
+/* La foto de cabecera conserva el contraste con el título. */
+#main-header{
+	background-image: linear-gradient(rgb(9 14 22 / 45%), rgb(9 14 22 / 70%)), url("../images/template/header.jpg");
+}
+
+#main-menu{
+	background-color: var(--primary-bg-color);
+}
+
+.menu li a:hover{
+	background-color: var(--main-bg-color);
+	color: var(--a-color);
+}
+
+#main-menu .menu li:not(:first-of-type){
+	border-top-color: var(--border-color-light);
+}
+
+.page-footer{
+	background: linear-gradient(var(--primary-bg-color), var(--footer-bg-color));
+}
+
+/* Las placas de los logotipos e iconos mantienen el contraste de la imagen. */
+.page-footer figure,
+figure.readable::before{
+	background-color: #b5c8dd;
+}
+
+body .footer > div{
+	background-color: var(--footer-bg-color);
+}
+
+figure.card{
+	background-color: var(--bg-color);
+}
+
+.code-block .comment{
+	color: var(--success-accent-color);
+}
+
+.code-execution{
+	background-color: var(--tfoot-bg-color);
+}
+
+section:target{
+	border-color: var(--a-color);
+}
+
+section:target h2{
+	color: var(--a-color);
+}
+
+input, select, textarea{
+	color: var(--font-color);
+	border-color: var(--input-border-color);
+	accent-color: var(--a-color);
+}
+
+input::placeholder, textarea::placeholder{
+	color: var(--placeholder-color);
+	opacity: 1;
+}
+
+input::file-selector-button{
+	border: 1px solid var(--input-border-color);
+	background-color: var(--selected-bg-color);
+	color: var(--font-color);
+}
+
+.password-wrapper [aria-pressed="true"]{
+	background: var(--selected-bg-color);
+}
+
+/* Las variantes «light» de Base conservan su aspecto de botón de contorno. */
+.button-light{
+	--button-accent: var(--a-color);
+	--button-hover-bg: var(--primary-soft-color);
+}
+
+.button-success-light{
+	--button-accent: var(--success-accent-color);
+	--button-hover-bg: var(--success-bg-color);
+}
+
+.button-warning-light{
+	--button-accent: var(--warning-accent-color);
+	--button-hover-bg: var(--warning-bg-color);
+}
+
+.button-danger-light{
+	--button-accent: var(--danger-accent-color);
+	--button-hover-bg: var(--danger-bg-color);
+}
+
+:is(.button-light, .button-success-light, .button-warning-light, .button-danger-light){
+	outline: none;
+	box-shadow: inset 0 0 0 1px var(--button-accent);
+	background-color: var(--form-bg-color);
+	color: var(--button-accent);
+}
+
+:is(.button-light, .button-success-light, .button-warning-light, .button-danger-light):hover{
+	background-color: var(--button-hover-bg);
+	color: var(--primary-font-color);
+}
+
+/* En los modales el estado se distingue por el icono y el botón. */
+.message{
+	--message-accent: var(--a-color);
+	--message-button-bg: var(--primary-bg-color);
+	background-color: var(--form-bg-color);
+	color: var(--font-color);
+}
+
+.message.success{
+	--message-accent: var(--success-accent-color);
+	--message-button-bg: var(--success-bg-color);
+}
+
+.message.warning{
+	--message-accent: var(--warning-accent-color);
+	--message-button-bg: var(--warning-bg-color);
+}
+
+.message.error, .message.danger{
+	--message-accent: var(--danger-accent-color);
+	--message-button-bg: var(--danger-bg-color);
+}
+
+.modal .message .message-icon{
+	border: 3px solid var(--message-accent);
+	color: var(--message-accent);
+}
+
+.modal .message .button{
+	outline: none;
+	box-shadow: inset 0 0 0 1px var(--message-accent);
+	background: var(--message-button-bg);
+	color: var(--primary-font-color);
+}
+
+.modal .message .button:hover{
+	background: var(--selected-bg-color);
+	color: var(--message-accent);
+}
+
+/* El foco se distingue en los formularios, el filtro y los modales. */
+:is(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+:root .list-filter :focus-visible,
+:root .message .button:focus-visible{
+	outline: 2px solid var(--a-color);
+	outline-offset: 2px;
+}
+
+.password-wrapper :focus-visible{
+	outline-offset: -3px;
+}

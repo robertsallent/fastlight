@@ -20,9 +20,10 @@ class Session{
     
     /**
      * Flashea un mensaje en sesión.
-     * 
+     *
      * @param string $categoria categoría o tipo del mensaje.
      * @param string $mensaje mensaje a flashear.
+     * @return void
      */  
     public static function flash(
         string $categoria = 'message',  // categoria, por ejemplo success o error
@@ -35,9 +36,9 @@ class Session{
     
     /**
      * Recupera un mensaje flasheado y lo borra de la sesión.
-     * 
+     *
      * @param string $categoria categoría o tipo del mensaje.
-     * @return string|NULL retorna el mensaje si existe o null si no existe.
+     * @return string|null retorna el mensaje si existe o null si no existe.
      */
     public static function getFlash(
         string $categoria = 'message'
@@ -63,6 +64,7 @@ class Session{
      * Forma abreviada de flashear un mensaje genérico.
      *
      * @param string $mensaje el mensaje a flashear.
+     * @return void
      */
     public static function message(string $mensaje):void{
         self::flash('message', $mensaje);
@@ -72,8 +74,9 @@ class Session{
     
     /**
      * Forma abreviada de flashear un mensaje de éxito.
-     * 
+     *
      * @param string $mensaje el mensaje a flashear.
+     * @return void
      */
     public static function success(string $mensaje):void{
         self::flash('success', $mensaje);
@@ -85,6 +88,7 @@ class Session{
      * Forma abreviada de flashear un mensaje de warning.
      *
      * @param string $mensaje el mensaje a flashear.
+     * @return void
      */
     public static function warning(string $mensaje):void{
         self::flash('warning', $mensaje);
@@ -96,6 +100,7 @@ class Session{
      * Forma abreviada de flashear un mensaje de error.
      *
      * @param string $mensaje el mensaje a flashear.
+     * @return void
      */
     public static function error(string $mensaje):void{
         self::flash('error', $mensaje);
@@ -106,6 +111,7 @@ class Session{
      * Forma abreviada de flashear un mensaje de peligro.
      *
      * @param string $mensaje el mensaje a flashear.
+     * @return void
      */
     public static function danger(string $mensaje):void{
         self::flash('danger', $mensaje);
@@ -115,9 +121,10 @@ class Session{
     
     /**
      * Establece una nueva variable de sesión.
-     * 
+     *
      * @param string $name nombre de la variable.
      * @param mixed $value valor de la variable.
+     * @return void
      */
     public static function set(
         string $name,    // nombre de la variable de sesión a crear
@@ -167,8 +174,9 @@ class Session{
     
     /**
      * Olvida una variable de sesión.
-     * 
+     *
      * @param string $name nombre de la variable a olvidar.
+     * @return void
      */
     public static function forget(string $name):void{
         unset($_SESSION[$name]);
@@ -178,6 +186,8 @@ class Session{
     
     /**
      * Elimina todas las variables de sesión.
+     *
+     * @return void
      */
     public static function clear():void{
         $_SESSION = [];
@@ -186,6 +196,8 @@ class Session{
     /**
      * Limpia la sesión, eliminando
      * la cookie de sesión y destruyendo los datos en el servidor.
+     *
+     * @return void
      */
     public static function destroy():void{
         

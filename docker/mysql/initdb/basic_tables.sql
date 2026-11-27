@@ -5,13 +5,15 @@
 --  la tabla para usuarios, con algunos usuarios para pruebas.
 --  la tabla errores, permite registrar los errores de la aplicación en BDD.
 --  la tabla stats, para contar las visitas de cada URL de la aplicación.
+--  la tabla login_attempts, para limitar intentos de acceso.
+--  la tabla password_resets, para los enlaces de recuperación de contraseña.
 
--- Última modificación: 02/02/2026
+-- Última modificación: 24/11/2026
 
 
 DROP DATABASE IF EXISTS fastlight;
 
-CREATE DATABASE fastlight 
+CREATE DATABASE fastlight
 	DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 USE fastlight;
@@ -33,15 +35,17 @@ CREATE TABLE users(
 
 
 -- usuarios para las pruebas, podéis crear tantos como necesitéis
+-- Contraseña de ejemplo: 1234. Hashes generados con User::hashPassword y la APP_KEY por defecto.
+-- Si cambias APP_KEY, regenera estos hashes con la clave de esa instalación.
 INSERT INTO users(id, displayname, email, phone, picture, password, roles) VALUES 
-	(1, 'admin', 'admin@fastlight.org', '000001', 'admin.png', md5('1234'), '["ROLE_USER", "ROLE_ADMIN"]'),
-	(2, 'editor', 'editor@fastlight.org', '000002', 'editor.png', md5('1234'), '["ROLE_USER", "ROLE_EDITOR"]'),
-	(3, 'user', 'user@fastlight.org', '000003', 'user.png', md5('1234'), '["ROLE_USER"]'),
-	(4, 'test', 'test@fastlight.org', '000004', 'test.png', md5('1234'), '["ROLE_USER", "ROLE_TEST", "ROLE_DEBUG"]'),
-	(5, 'api', 'api@fastlight.org', '000005', 'api.png', md5('1234'), '["ROLE_API"]'),
-    (6, 'blocked', 'blocked@fastlight.org', '000006', 'blocked.png', md5('1234'), '["ROLE_USER", "ROLE_BLOCKED"]'),
-    (7, 'default', 'default@fastlight.org', '000007', NULL, md5('1234'), '[]'),
-    (8, 'Robert', 'robert@fastlight.org', '000008', 'other.png', md5('1234'), '["ROLE_USER", "ROLE_ADMIN", "ROLE_TEST"]')    
+	(1, 'admin', 'admin@fastlight.org', '000001', 'admin.png', '$2y$12$VJQB9g5D9S6uDERd74aF0.kbHSk9eVRxH2bw6kEW.zLWi3rrXOnxe', '["ROLE_USER", "ROLE_ADMIN"]'),
+	(2, 'editor', 'editor@fastlight.org', '000002', 'editor.png', '$2y$12$UKqU0ouWf34KYFZ047EywOsYVDfixS11ePb.Gl0j4RQPVzKjFaioe', '["ROLE_USER", "ROLE_EDITOR"]'),
+	(3, 'user', 'user@fastlight.org', '000003', 'user.png', '$2y$12$8Bq7w4KGK3k8MI9OkXWgZuPz6LueI5m9vNPZPZLtGnpE.P4yRjBnK', '["ROLE_USER"]'),
+	(4, 'test', 'test@fastlight.org', '000004', 'test.png', '$2y$12$qJPuA6KSh9xIIAYK9MfE2eJDIIk8Nh44X1ICEJYVNCVVXoqVrwpYG', '["ROLE_USER", "ROLE_TEST", "ROLE_DEBUG"]'),
+	(5, 'api', 'api@fastlight.org', '000005', 'api.png', '$2y$12$nRcQ92SsTAHD99hjfbYOEOmWVNISrz/FHcRrDqWi2N77f9d/3ou7m', '["ROLE_API"]'),
+    (6, 'blocked', 'blocked@fastlight.org', '000006', 'blocked.png', '$2y$12$g6wrEZdtnVvYp5DbkT4LFeuWpS.zwYKRaLFQAosCxDQVoVt0/NrgW', '["ROLE_USER", "ROLE_BLOCKED"]'),
+    (7, 'default', 'default@fastlight.org', '000007', NULL, '$2y$12$yA1ys23Axky4s.RBlJIrne3ce20d877HaxnezwnWlNoe3zxHkIpMS', '[]'),
+    (8, 'Robert', 'robert@fastlight.org', '000008', 'other.png', '$2y$12$jAAJ..Whk1rGQbUVFKUv5.kPmPoRDlu1a5DkOheAbsuuBY6dVF.wS', '["ROLE_USER", "ROLE_ADMIN", "ROLE_TEST"]')    
 ;
 
 
@@ -56,7 +60,7 @@ CREATE TABLE errors(
     url VARCHAR(256) NOT NULL,
 	message VARCHAR(2048) NOT NULL,
 	user VARCHAR(128) DEFAULT NULL,
-	ip CHAR(15) NOT NULL
+	ip VARCHAR(45) NOT NULL
 )ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
@@ -84,5 +88,16 @@ CREATE TABLE login_attempts (
     blocked_until DATETIME NULL,
 
     UNIQUE KEY login_attempt_user_ip (user, ip)
-);
+)ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- tabla para los enlaces de recuperación de contraseña
+CREATE TABLE IF NOT EXISTS password_resets (
+    iduser INT NOT NULL PRIMARY KEY,
+    token_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
+    issued_at DATETIME NOT NULL,
+    expires_at DATETIME NOT NULL,
+    CONSTRAINT fk_password_resets_user FOREIGN KEY (iduser)
+        REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
 

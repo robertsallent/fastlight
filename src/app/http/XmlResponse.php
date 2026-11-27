@@ -1,13 +1,14 @@
 <?php
 
-/** XmlLResponse
+/**
+ * XmlLResponse
  *
  * Respuestas XML para las aplicaciones de tipo API.
  *
  * Última modificación: 12/01/2025.
  *
  * @author Robert Sallent <robertsallent@gmail.com>
- * @since v1.1.0
+ * @since 1.1.0
  */
 
 
@@ -16,6 +17,11 @@ class XmlResponse extends ApiResponse{
     
     /**
      * Constructor de XmlResponse.
+     *
+     * @param array $data
+     * @param string $message
+     * @param int $httpCode
+     * @param string $status
      */
     public function __construct(
         array  $data        = [],
@@ -27,7 +33,11 @@ class XmlResponse extends ApiResponse{
     }
         
     
-    /** Envía la respuesta XML */
+    /**
+     * Envía la respuesta XML
+     *
+     * @return void
+     */
     
     // TODO: arreglar este método para que lo haga bien a partir de XML::encode()
     public function send(){

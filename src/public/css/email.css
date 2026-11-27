@@ -1,16 +1,36 @@
 
 /* =========================================================
    FASTLIGHT - ESTILOS PARA EMAILS
+   Las reglas base pasan a style en cada elemento.
+   Las reglas @media se conservan como mejora para móvil.
    ========================================================= */
 
 body {
     margin: 0;
-    padding: 25px;
+    padding: 0;
     background-color: #edf2f7;
     color: #334155;
     font-family: Arial, Helvetica, sans-serif;
     font-size: 15px;
     line-height: 1.6;
+}
+
+.mail-shell {
+    width: 100%;
+    background-color: #edf2f7;
+}
+
+.mail-shell-cell {
+    padding: 26px 14px;
+}
+
+.mail-card {
+    width: 100%;
+    max-width: 900px;
+    background-color: #ffffff;
+    border: 1px solid #dbe4ee;
+    border-radius: 12px;
+    border-collapse: separate;
 }
 
 /* =========================================================
@@ -21,11 +41,24 @@ body {
     padding: 28px 30px;
     background-color: #579;
     color: #ffffff;
-    border-radius: 16px 16px 0 0;
+    border-radius: 12px 12px 0 0;
+}
+
+.mail-logo-cell {
+    padding: 0 16px 16px 0;
+}
+
+.mail-logo {
+    display: block;
+    width: 76px;
+    max-width: 100%;
+    height: auto;
+    background-color: #ffffff;
+    border-radius: 6px;
 }
 
 .mail-header h2 {
-    margin: 0 0 15px;
+    margin: 0 0 10px;
     padding: 0;
     color: #ffffff;
     background: transparent;
@@ -37,11 +70,19 @@ body {
 .mail-header p {
     margin: 4px 0;
     padding: 0;
-    color: #cbd5e1;
+    color: #ffffff;
     background: transparent;
     border: none;
     font-size: 13px;
     line-height: 1.5;
+}
+
+.mail-header .mail-brand {
+    padding: 0 0 16px;
+    color: #ffffff;
+    font-size: 24px;
+    font-weight: bold;
+    line-height: 1.25;
 }
 
 /* =========================================================
@@ -93,7 +134,7 @@ body {
 }
 
 .mail-body a {
-    color: #579;
+    color: #365b80;
     text-decoration: underline;
 }
 
@@ -105,7 +146,7 @@ body {
     padding: 20px 30px;
     background-color: #e2e8f0;
     border-top: 4px solid #579;
-    border-radius: 0 0 16px 16px;
+    border-radius: 0 0 12px 12px;
     text-align: center;
 }
 
@@ -120,7 +161,7 @@ body {
 }
 
 .mail-footer a {
-    color: #579;
+    color: #365b80;
     font-weight: bold;
     text-decoration: none;
 }
@@ -131,27 +172,31 @@ body {
 
 @media screen and (max-width: 600px) {
 
-    body {
-        padding: 10px;
+    .mail-shell-cell {
+        padding: 10px 8px !important;
     }
 
     .mail-header {
-        padding: 22px 20px;
+        padding: 22px 20px !important;
     }
 
     .mail-header h2 {
-        font-size: 21px;
+        font-size: 21px !important;
+    }
+
+    .mail-header .mail-brand {
+        font-size: 20px !important;
     }
 
     .mail-body {
-        padding: 20px;
+        padding: 20px !important;
     }
 
     .mail-body h2 {
-        font-size: 19px;
+        font-size: 19px !important;
     }
 
     .mail-footer {
-        padding: 18px 20px;
+        padding: 18px 20px !important;
     }
 }

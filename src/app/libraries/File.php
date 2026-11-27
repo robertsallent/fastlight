@@ -7,14 +7,14 @@
  * para trabajar con ficheros y para comprobar tipos MIME.
  *
  * Última modificación: 25/03/2026.
- * 
+ *
  * @author Robert Sallent <robert@fastlight.org>
- * 
- * @since v1.1.4 añadidos métodos para copiar y mover ficheros.
- * @since v1.3.7 añadido el método getSize() y su alias size().
- * @since v1.7.4 añadido el método append().
- * @since v2.1.2 añadido el método zip()
- * @since v2.5.1 añadidos los métodos estáticos doExist(), canRead() y canWrite()
+ *
+ * @since 1.1.4 añadidos métodos para copiar y mover ficheros.
+ * @since 1.3.7 añadido el método getSize() y su alias size().
+ * @since 1.7.4 añadido el método append().
+ * @since 2.1.2 añadido el método zip()
+ * @since 2.5.1 añadidos los métodos estáticos doExist(), canRead() y canWrite()
  */
 
     class File{
@@ -49,6 +49,7 @@
          * Setter de la propiedad $path
          *
          * @param string $path ruta al fichero
+         * @return void
          */
         public function setPath(string $path){
             $this->path = $path;
@@ -250,8 +251,8 @@
         /**
          * Fuerza la descarga de un fichero
          *
-         * @param ?string $fileName nombre con el que se descargará el fichero. NULL para el nombre original del fichero.
-         * 
+         * @param string|null $fileName nombre con el que se descargará el fichero. NULL para el nombre original del fichero.
+         *
          * @throws FileException si no encuentra el fichero.
          * @return string el contenido del fichero.
          */
@@ -351,20 +352,20 @@
         
         /**
          * Comprime el fichero a un fichero ZIP
-         * 
+         *
          * Los ficheros comprimidos se colocarán directamente en la carpeta temporal, a no
          * ser que se indique otra carpeta.
-         *  
-         * @param ?string $name nombre del fichero de destino (opcional, por defecto será el nombre original con enxtensión ZIP)
+         *
+         * @param string|null $name nombre del fichero de destino (opcional, por defecto será el nombre original con enxtensión ZIP)
          * @param string $folder carpeta de destino (opcional, por defecto la carpeta temporal del proyecto)
-         * @param ?string $password si se indica, se encripta el fichero y ésta es la clave para poderlo recuperar cuando se abra el ZIP (opcional)
-         * 
+         * @param string|null $password si se indica, se encripta el fichero y ésta es la clave para poderlo recuperar cuando se abra el ZIP (opcional)
+         *
          * @return File intancia de File que referencia al nuevo fichero comprimido en la carpeta temporal.
          */
         public function zip(
             ?string $name       = null, 
             string $folder      = '../tmp',
-            ?string $password   = null,
+            #[\SensitiveParameter] ?string $password = null,
             
         ):File{
             // Verifica si el archivo existe y es legible
@@ -382,22 +383,25 @@
             $zip = new ZipArchive(); 
             
             // intenta crear el fichero en la carpeta temporal
-            if($zip->open($path, ZipArchive::CREATE) === false)
+            if($zip->open($path, ZipArchive::CREATE | ZipArchive::EXCL) !== true)
                 throw new FileException("No se pudo crear el fichero {$name}.");
             
-            // si hay password, se añade
-            if(!empty($password))
-                $zip->setPassword($password);
-            
-            // añade el fichero
-            $zip->addFile($this->path, $this->getBaseName());
-            
-            // si hay password, se encripta el fichero con AES 256
-            if(!empty($password))
-                $zip->setEncryptionName($this->getBaseName(), ZipArchive::EM_AES_256); 
-            
-            // cierra el ZIP
-            $zip->close();
+            $entry = $this->getBaseName();
+            $valid = false;
+
+            try{
+                // El cifrado se aplica a la entrada del ZIP. Todos los pasos deben tener éxito.
+                $valid = $zip->addFile($this->path, $entry)
+                    && ($password === null || $password === ''
+                        || $zip->setEncryptionName($entry, ZipArchive::EM_AES_256, $password));
+            }finally{
+                $closed = $zip->close();
+                if(!$valid || !$closed)
+                    @unlink($path);
+            }
+
+            if(!$valid || !$closed)
+                throw new FileException("No se pudo completar el fichero {$name}.");
             
             // retorna una instancia File que referencia al nuevo fichero comprimido
             return new File($path);           
@@ -444,6 +448,7 @@
         /**
          * Alternativa de clase al método getSize()
          *
+         * @param string $path
          * @return int|false el número de bytes que ocupa el fichero
          */
         public static function size(string $path):int|false{

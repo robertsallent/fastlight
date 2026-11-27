@@ -1,13 +1,14 @@
 <?php
 
-/** CsvResponse
+/**
+ * CsvResponse
  *
  * Respuestas CSV para las aplicaciones de tipo API.
  *
  * Última modificación: 14/01/2025.
  *
  * @author Robert Sallent <robertsallent@gmail.com>
- * @since v1.5.1
+ * @since 1.5.1
  */
 
 
@@ -52,7 +53,11 @@ class CsvResponse extends ApiResponse{
        
     
        
-    /** envía la respuesta con el contenido en CSV */
+    /**
+     * envía la respuesta con el contenido en CSV
+     *
+     * @return void
+     */
     public function send(){
         $this->prepare();
         echo CSV::encode($this->data, $this->fieldSeparator, $this->entitySeparator, $this->columnHeaders);

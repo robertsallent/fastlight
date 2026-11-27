@@ -1,14 +1,15 @@
 <?php
 
-/** ErrorController
- * 
+/**
+ * ErrorController
+ *
  * Controlador para gestionar errores. Trabaja con el modelo AppError.
- * 
+ *
  * Última revisión: 25/03/2026
- * 
+ *
  * @author Robert Sallent <robert@fastlight.org>
- * 
- * @since v1.5.1 se pueden exportar los errores
+ *
+ * @since 1.5.1 se pueden exportar los errores
  */
 
 class ErrorController extends Controller{
@@ -88,6 +89,9 @@ class ErrorController extends Controller{
 
             // si estamos en modo DEBUG, relanzamos la excepción hacia el Kernel
             if(DEBUG) throw $e;
+
+            // El controlador consume la excepción al redirigir al listado.
+            ErrorHandler::report($e);
             
             return redirect("/Error/list");
         }
@@ -97,6 +101,8 @@ class ErrorController extends Controller{
     /**
      * Permite exportar los errores a distintos formatos, retornando el tipo de respuesta
      * adecuado al formato solicitado vía POST.
+     *
+     * @return Response
      */
     public function export():Response{
         
@@ -143,6 +149,9 @@ class ErrorController extends Controller{
            
             // si estamos en modo DEBUG, relanzamos la excepción hacia el Kernel
             if(DEBUG) throw $e;
+
+            // El controlador consume la excepción al redirigir al listado.
+            ErrorHandler::report($e);
             
             return redirect("/Error/list");
         }
@@ -178,10 +187,10 @@ class ErrorController extends Controller{
     
     
     /**
-     * Elimina los ficheros de LOG.
+     * Borra el fichero de LOG solicitado y redirige al listado de errores.
      *
-     * @param string $fileType tipo de fichero, puede ser "errors" o "login".
-     * @return Response
+     * @param string $fileType Tipo de fichero. Admite "errors" para errores y "login" para intentos de acceso.
+     * @return RedirectResponse Redirección al listado con el resultado del borrado en sesión.
      */
     public function erase(string $fileType = 'errors'):Response{
         
@@ -189,10 +198,11 @@ class ErrorController extends Controller{
         // se configura en el fichero de configuración
         Auth::oneRole(ERROR_ROLES); 
 
+        // Log::delete() espera a que terminen las escrituras antes de borrar el fichero.
         switch($fileType){
-            case 'errors' : $ok = File::remove(ERROR_LOG_FILE);      
+            case 'errors' : $ok = (new Log(ERROR_LOG_FILE))->delete();
                             break;
-            case 'login'  : $ok = File::remove(LOGIN_ERRORS_FILE);   
+            case 'login'  : $ok = (new Log(LOGIN_ERRORS_FILE))->delete();
                             break;
             default       : $ok = false;
         }

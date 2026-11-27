@@ -10,5 +10,6 @@
  * @since v0.7.3
  */
 
+/** Indica que falta el token CSRF o que el token recibido es inválido. */
 class CsrfException extends FastLightException{}
 

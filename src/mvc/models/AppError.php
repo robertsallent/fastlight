@@ -1,13 +1,13 @@
 <?php
 
-/** 
+/**
  * Clase AppError.
  *
  * Modelo responsable de guardar los errores en base de datos.
- * 
+ *
  * Última revisión: 31/05/2026
- * 
- * @author: Robert Sallent <robert@fastlight.org>
+ *
+ * @author Robert Sallent <robert@fastlight.org>
  */
 
 class AppError extends Model{
@@ -27,19 +27,20 @@ class AppError extends Model{
     /** @var string $url ruta en la que se ha producido el error */
     public string $url       = '';
     
-    /** @var ?string $user displayname del usuario identificado */
+    /** @var string|null $user displayname del usuario identificado */
     public ?string $user     = NULL;
     
-    /** @var ?string $ip dirección IP desde donde llega la petición */
+    /** @var string|null $ip dirección IP desde donde llega la petición */
     public ?string $ip       = NULL;
   
 
     
-    /** Alternativa al uso del constructor
-     * 
-     * @param string $level     nivel de severidad o tipo de error
-     * @param string $message   mensaje
-     * 
+    /**
+     * Alternativa al uso del constructor
+     *
+     * @param string $level nivel de severidad o tipo de error
+     * @param string $message mensaje
+     *
      * @return AppError el propio objeto para permitir chaining
      */
     public static function new(

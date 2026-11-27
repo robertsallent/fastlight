@@ -1,14 +1,15 @@
 <?php
 
-/** ApiResponse
+/**
+ * ApiResponse
  *
  * Respuestas para las aplicaciones de tipo API.
  *
  * Última modificación: 12/01/2025.
  *
  * @author Robert Sallent <robertsallent@gmail.com>
- * @since v1.1.0
- * @since v1.5.0 se ha cambiado la visibilidad de las propiedades a protected. Se han eliminado algunos setters innecesarios.
+ * @since 1.1.0
+ * @since 1.5.0 se ha cambiado la visibilidad de las propiedades a protected. Se han eliminado algunos setters innecesarios.
  */
 
 
@@ -31,6 +32,12 @@ class ApiResponse extends Response{
     
     /**
      * Constructor de ApiResponse.
+     *
+     * @param array $data
+     * @param string $message
+     * @param string $contentType
+     * @param int $httpCode
+     * @param string $status
      */
     public function __construct(
         array  $data        = [],
@@ -64,8 +71,9 @@ class ApiResponse extends Response{
     
     /**
      * Setter de la propiedad $data
-     * 
+     *
      * @param array $data
+     * @return void
      */
     public function setData(array $data = []){
         $this->data = $data;
@@ -75,8 +83,9 @@ class ApiResponse extends Response{
     
     /**
      * Añade un elemento al final del array $data
-     * 
+     *
      * @param mixed $value
+     * @return void
      */
     public function addData(mixed $value){
         array_push($this->data, $value);
@@ -108,8 +117,9 @@ class ApiResponse extends Response{
     
     /**
      * Setter para la propiedad $message
-     * 
+     *
      * @param string $message
+     * @return void
      */
     public function setMessage(string $message){
         $this->message = $message;
@@ -119,8 +129,9 @@ class ApiResponse extends Response{
     
     /**
      * Añade texto al final de $message
-     * 
+     *
      * @param string $message
+     * @return void
      */
     public function addMessage(string $message){
         $this->message = $this->message.'. '.$message;
@@ -139,7 +150,11 @@ class ApiResponse extends Response{
 
 
     
-    /** Envía la respuesta como texto llano */
+    /**
+     * Envía la respuesta como texto llano
+     *
+     * @return void
+     */
     public function send(){
         $this->prepare();      // añade las cookies y las cabeceras http a la respuesta
         

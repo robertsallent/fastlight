@@ -1,15 +1,16 @@
 <?php
 
-/** URL
+/**
+ * URL
  *
  * Clase con utilidades para trabajar con URLs y redirecciones.
  *
  * Última revisión: 05/05/2026
  *
  * @author Robert Sallent <robert@fastlight.org>
- * 
- * @since v1.2.0 añadido el método estático beginsWith().
- * @since v2.9.0 añadidos los métodos scheme(), host() y uri().
+ *
+ * @since 1.2.0 añadido el método estático beginsWith().
+ * @since 2.9.0 añadidos los métodos scheme(), host() y uri().
  */
 
  
@@ -92,14 +93,11 @@ class URL{
     
     /**
      * Redirige a la URL deseada
-     * 
+     *
      * @param string $url URL a la que queremos redireccionar.
      * @param int $delay retardo en la redirección.
      * @param int $httpCode código HTTP
      * @param string $status frase de estado HTTP
-     * @param string $contentType tipo MIME de la respuesta
-     * @param bool $die finalizar la ejecución tras la redirección?
-     * 
      * @return RedirectResponse
      */
     public static function redirect(

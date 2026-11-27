@@ -1,14 +1,15 @@
 <?php
 
-/** RedirectResponse
+/**
+ * RedirectResponse
  *
  * Respuestas de redirección HTTP
  *
  * Última modificación: 09/01/2025
  *
  * @author Robert Sallent <robertsallent@gmail.com>
- * @since v1.5.0
-  */
+ * @since 1.5.0
+ */
 
 
 class RedirectResponse extends Response{
@@ -16,7 +17,7 @@ class RedirectResponse extends Response{
     /** @var string $url dirección a la que se debe redireccionar */
     protected string $url;
     
-    /** @var int $delay tiempo de espera antes de redireccionar */
+    /** @var string $delay Retardo de la redirección en segundos, almacenado como texto. */
     protected string $delay;
         
   
@@ -57,6 +58,7 @@ class RedirectResponse extends Response{
      * Setter de url
      *
      * @param string $url
+     * @return void
      */
     public function setUrl(string $url){
         $this->url = $url;
@@ -76,8 +78,9 @@ class RedirectResponse extends Response{
     
     /**
      * Setter de delay
-     * 
-     * @param string $delay
+     *
+     * @param int $delay
+     * @return void
      */
     public function setDelay(int $delay){
         $this->delay = $delay;
@@ -87,8 +90,9 @@ class RedirectResponse extends Response{
     
     /**
      * Realiza una redirección HTTP
-     * 
+     *
      * @param bool $show permite indicar si se quiere mostrar el mensaje de redirección
+     * @return void
      */
     public function send(bool $show = false){
         

@@ -1,13 +1,14 @@
 <?php
 
-/** JsonResponse
+/**
+ * JsonResponse
  *
  * Respuestas JSON para las aplicaciones de tipo API.
  *
  * Última modificación: 12/01/2025.
  *
  * @author Robert Sallent <robertsallent@gmail.com>
- * @since v0.9.9
+ * @since 0.9.9
  */
 
 
@@ -16,6 +17,11 @@ class JsonResponse extends ApiResponse implements JsonSerializable{
     
     /**
      * Constructor de JsonResponse.
+     *
+     * @param array $data
+     * @param string $message
+     * @param int $httpCode
+     * @param string $status
      */
     public function __construct(
         array  $data        = [],
@@ -30,6 +36,8 @@ class JsonResponse extends ApiResponse implements JsonSerializable{
     
     /**
      * {@inheritDoc}
+     *
+     * @return mixed
      * @see JsonSerializable::jsonSerialize()
      */
     public function jsonSerialize():mixed {
@@ -48,7 +56,11 @@ class JsonResponse extends ApiResponse implements JsonSerializable{
     }
     
     
-    /** Envía la respuesta JSON */
+    /**
+     * Envía la respuesta JSON
+     *
+     * @return void
+     */
     public function send(){
         $this->prepare();
         echo JSON::encode($this, true, true); // por motivos docentes, las respuestas se codifican "bonitas"

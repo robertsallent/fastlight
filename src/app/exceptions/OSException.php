@@ -12,5 +12,6 @@
  * @since v0.7.3
  */
 
+/** Indica que ha fallado una operación del sistema o un proceso externo. */
 class OSException extends FastLightException{}
 

@@ -5,6 +5,7 @@
 	
 	<?php 
     	// clases del modelo para las pruebas
+        /** Modelo de producto usado en este ejemplo. */
     	class Product extends Model{};
 	?>
 

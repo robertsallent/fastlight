@@ -7,9 +7,9 @@
  *
  *   Última mofidicación: 02/12/2024
  *
- *   @author Robert Sallent <robertsallent@gmail.com>
- *   @since v1.3.0
- *   @since v1.3.7 se añaden los métodos addAll(), pop() y __toString()
+ * @author Robert Sallent <robertsallent@gmail.com>
+ * @since 1.3.0
+ * @since 1.3.7 se añaden los métodos addAll(), pop() y __toString()
  */
 class Bag{
     
@@ -29,8 +29,9 @@ class Bag{
     
     /**
      * Añade un elemento al final de la bolsa
-     * 
+     *
      * @param unknown $item
+     * @return void
      */
     public function push($item){
         $this->items[] = $item; 
@@ -39,8 +40,9 @@ class Bag{
     
     /**
      * Añade todos los elementos de una lista a la bolsa
-     * 
-     * @param array $items
+     *
+     * @param array $newItems
+     * @return void
      */
     public function addAll(array $newItems){
         $this->items = array_merge($this->items, $newItems);
@@ -59,6 +61,7 @@ class Bag{
      
     /**
      * Extrae un elemento de la posición deseada de la bolsa
+     *
      * @param int $i
      * @return unknown $item
      */

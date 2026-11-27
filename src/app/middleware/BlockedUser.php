@@ -1,6 +1,7 @@
 <?php
 
-/** Blocked User middleware
+/**
+ * Blocked User middleware
  *
  * Comprueba si el usuario que ha hecho login está bloqueado. En caso de estarlo,
  * le muestra un mensaje y lo redirige al lugar configurado en config/middleware.php
@@ -8,7 +9,7 @@
  * Última revisión: 31/03/2026
  *
  * @author Robert Sallent <robert@fastlight.org>
- * @since v2.6.5
+ * @since 2.6.5
  */
 
 class BlockedUser{

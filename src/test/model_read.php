@@ -7,8 +7,11 @@
 	
 	<?php 
     	// clases del modelo para las pruebas
+        /** Modelo de producto usado en este ejemplo. */
     	class Product extends Model{};
+        /** Modelo de cliente usado en este ejemplo. */
     	class Customer extends Model{};
+        /** Modelo de venta usado en este ejemplo. */
     	class Sale extends Model{};
 	?>
 

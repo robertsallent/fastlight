@@ -1,13 +1,14 @@
 <?php
 
-/** ViewResponse
+/**
+ * ViewResponse
  *
  * Respuestas HTTP con vistas
  *
  * Última modificación: 09/01/2025
  *
  * @author Robert Sallent <robertsallent@gmail.com>
- * @since v1.5.0
+ * @since 1.5.0
  */
 
 class ViewResponse extends Response{
@@ -52,6 +53,7 @@ class ViewResponse extends Response{
      * Setter de view
      *
      * @param View $view nueva vista a cargar
+     * @return void
      */
     public function setView(View $view){
         $this->view = $view;
@@ -59,12 +61,29 @@ class ViewResponse extends Response{
     
        
     /**
-     * Prepara y envía la respuesta al cliente
+     * Renderiza la vista y envía el resultado completo al cliente.
+     *
+     * @return void
+     * @throws ViewException Si el renderizado falla antes de enviar las cabeceras.
      */
-    public function send(){      
-        $this->prepare();      // añade las cookies y las cabeceras HTTP a la respuesta
-        $this->view->load();   // carga la vista
-        die();                 // finaliza la ejecución
-    } 
+    public function send(){
+        $bufferLevel = ob_get_level();
+        ob_start();
+
+        try{
+            $this->view->load();
+
+            // Vuelca los búferes abiertos por la vista al búfer de la respuesta.
+            while(ob_get_level() > $bufferLevel + 1 && ob_end_flush()){}
+            $content = ob_get_contents();
+        }finally{
+            // Descarta el HTML parcial y respeta los búferes del llamador.
+            while(ob_get_level() > $bufferLevel && ob_end_clean()){}
+        }
+
+        $this->prepare();
+        echo $content;
+        die();
+    }
 }
 

@@ -21,13 +21,13 @@ class Filter{
     /** @var string $field campo en el que buscar */
     public string $field;               
     
-    /** @var string $order campo para la ordenación */
+    /** @var string $orderField campo para la ordenación */
     public string $orderField;          
     
     /** @var string $order sentido de la ordenación, ASC o DESC */
     public string $order;  
     
-    /** @var string $fields nombres de los campos del formulario */
+    /** @var array $fields nombres de los campos del formulario */
     protected static array $fields = [
         'filter'        => '_filtrar',       // nombre para una petición de nuevo filtro
         'removeFilter'  => '_quitarFiltro',  // nombre para una petición de quitar filtro
@@ -62,14 +62,14 @@ class Filter{
     
     /**
      * Método para aplicar o quitar filtros.
-     * 
-     * Este es el método clave para utilizar el sistema de filtrado de Fastlight. 
+     *
+     * Este es el método clave para utilizar el sistema de filtrado de Fastlight.
      * Analiza la petición POST para saber si debe aplicar o quitar un filtro y
-     * trabaja con las sesiones tanto para guarda, recuperar o eliminar los filtros. 
+     * trabaja con las sesiones tanto para guarda, recuperar o eliminar los filtros.
      *
      * @param string $name nombre del filtro en sesión, para que no se confunda con otros filtros que pudieran haber sido aplicados.
      *
-     * @return ?Filter el filtro guardado en sesión o NULL.
+     * @return Filter|null el filtro guardado en sesión o NULL.
      */
     public static function apply(
         string $name = 'standardFilter' 

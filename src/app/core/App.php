@@ -1,26 +1,92 @@
 <?php
 
-/** App
+/**
+ * App
  *
  * Núcleo para el desarrollo de aplicaciones web en FastLight.
  *
  * Última revisión: 04/06/2026
- * 
+ *
  * @author Robert Sallent <robert@fastlight.org>
- * 
- * @since v0.1.0
- * @since v0.9.1 se ha cambiado el nombre de FrontController a App.
- * @since v1.5.0 el método handle() retorna un objeto de tipo Response.
- * @since v1.5.2 el método handle() usa el helper request() para mejor tolerancia a los cambios.
- * @since v2.5.0 se aceptan URLs en kebab-case, convirtiendo a camelCase.
- * @since v2.6.0 se añade el pipeline para la ejecución de los middleware.
+ *
+ * @since 0.1.0
+ * @since 0.9.1 se ha cambiado el nombre de FrontController a App.
+ * @since 1.5.0 el método handle() retorna un objeto de tipo Response.
+ * @since 1.5.2 el método handle() usa el helper request() para mejor tolerancia a los cambios.
+ * @since 2.5.0 se aceptan URLs en kebab-case, convirtiendo a camelCase.
+ * @since 2.6.0 se añade el pipeline para la ejecución de los middleware.
  */
  
 class App extends Kernel{
+
+    /**
+     * Lee los ajustes de src/config/.env una vez por petición o ejecución de PHP.
+     *
+     * El fichero es opcional y admite una asignación NOMBRE=valor por línea.
+     * Se omiten las líneas vacías y los comentarios que empiezan por # o punto y coma.
+     * Los valores se conservan como texto para que env() los convierta al tipo solicitado.
+     *
+     * @return array<string, string> Ajustes del fichero local.
+     * @throws RuntimeException Si el fichero existe y es ilegible o contiene una asignación inválida.
+     */
+    public static function loadEnv():array{
+        static $loaded = null;
+        if($loaded !== null)
+            return $loaded;
+
+        $file = dirname(__DIR__, 2).'/config/.env';
+        if(!file_exists($file))
+            return $loaded = [];
+
+        // Convierte el aviso de lectura de PHP en un error de configuración.
+        $lines = @file($file, FILE_IGNORE_NEW_LINES);
+        if($lines === false)
+            throw new RuntimeException('No se pudo leer el fichero de entorno de la aplicación.');
+
+        $values = [];
+        foreach($lines as $index => $line){
+            // Algunos editores de Windows guardan los ficheros UTF-8 con BOM.
+            if($index === 0 && str_starts_with($line, "\xEF\xBB\xBF"))
+                $line = substr($line, 3);
+
+            $line = trim($line);
+            if($line === '' || $line[0] === '#' || $line[0] === ';')
+                continue;
+
+            // Los signos igual que sigan al primero forman parte del valor.
+            $parts = explode('=', $line, 2);
+            $name = trim($parts[0]);
+            $lineNumber = $index + 1;
+            if(count($parts) !== 2 || !preg_match('/\A[A-Z_][A-Z0-9_]*\z/', $name))
+                throw new RuntimeException("Ajuste inválido en src/config/.env, línea {$lineNumber}.");
+
+            $value = trim($parts[1]);
+            if(str_starts_with($value, '"')){
+                // Las comillas dobles admiten los escapes de JSON.
+                $value = json_decode($value);
+                if(!is_string($value))
+                    throw new RuntimeException("Valor entre comillas inválido en src/config/.env, línea {$lineNumber}.");
+            }elseif(str_starts_with($value, "'")){
+                // Las comillas simples conservan el texto literalmente.
+                if(strlen($value) < 2 || !str_ends_with($value, "'"))
+                    throw new RuntimeException("Valor entre comillas inválido en src/config/.env, línea {$lineNumber}.");
+
+                $value = substr($value, 1, -1);
+            }
+
+            // Si una clave se repite, prevalece su última aparición.
+            $values[$name] = $value;
+        }
+
+        // Solo guarda los valores una vez validado todo el fichero.
+        return $loaded = $values;
+    }
     
     
     /**
      * Inicialización de la sesión
+     *
+     * @return void
      */
     protected function bootSession(): void{
         // ajusta el nombre y tiempo de sesión (se configura en config.php)
@@ -45,46 +111,42 @@ class App extends Kernel{
     
     
     /**
-     * Dispatcher 
-     * 
-     * Enruta la petición hacia el método y controlador adecuado.
-     * Además trata los errores que se puedan producir, abortando hacia las páginas 
-     * de error y registrando los mensajes en LOG y BDD (según lo configurado en config.php).
-     * 
-     * @return Response
+     * Ejecuta la operación que corresponde a la ruta solicitada.
+     *
+     * Redirige al login si hace falta identificarse. ErrorHandler prepara
+     * la respuesta para las demás excepciones del despacho.
+     *
+     * @return Response Respuesta del controlador, de un middleware o del manejador de errores.
      */
     protected function dispatch():Response{
+        // Estos valores también se usan si la resolución falla y se muestra el informe de depuración.
+        $controller = $method = '';
+        $parameters = [];
+        $routedUrl = null;
+
         try{
-            // toma la operación que llega por parámetro via Query String
-            $url = $this->request->get('url') ?? NULL;
-            
-            // Descompone la operación y la convierte en un array
-            // por ejemplo: /libro/show/3 se convierte en ['libro','show','3']
-            $url = $url ? explode('/', rtrim($url, '/')) : [];
-            
-            
-            // Recupera el controlador a usar, es la primera posición del array.
-            // Si no fue indicado, el controlador es WelcomeController (DEFAULT_CONTROLLER en config.php)
-            
-            // SE DEBE USAR KEBAB CASE, QUE SERA CONVERTIDO A PASCAL CASE
-            // EJEMPLO: la URL /libro       => controlador LibroController
-            // EJEMPLO: la URL /test-suite  => controlador TestSuiteController
-            
-            $controller = empty($url[0]) ?
-            DEFAULT_CONTROLLER :
-            kebabToCamel(array_shift($url),true).'Controller';
-            
-            
-            // Recupera el método a invocar, que se corresponde con la segunda posición del array.
-            // Si no se indicó, el método es index() (DEFAULT_METHOD en config.php)
-            
-            // SE DEBE USAR KEBAB CASE, QUE SERA CONVERTIDO A CAMEL CASE
-            // EJEMPLO: para la URL /libro/create       => método create()
-            // EJEMPLO: para la URL /libro/add-ejemplar => método addEjemplar()
-            $method = empty($url[0]) ?
-            DEFAULT_METHOD :
-            kebabToCamel(array_shift($url));
-            
+            $routing = defined('ROUTING') ? ROUTING : 'DIRECT';
+            $destination = null;
+
+            if($routing === 'ROUTER' || $routing === 'BOTH'){
+                // Solo el path se compara con las reglas. La consulta sigue disponible en Request.
+                $requestedUrl = $this->request->getUrl();
+                $path = explode('?', $requestedUrl, 2)[0];
+                $destination = $this->resolveRoute($path);
+
+                if($destination !== null){
+                    // Guardamos el alias y su consulta para regresar a esta página tras el login.
+                    $routedUrl = ltrim($requestedUrl, '/\\');
+                }elseif($routing === 'ROUTER'){
+                    throw new NotFoundException('La URL indicada no coincide con ninguna ruta.');
+                }
+            }elseif($routing !== 'DIRECT'){
+                throw new ConfigException('ROUTING debe ser DIRECT, ROUTER o BOTH.');
+            }
+
+            // DIRECT y las peticiones sin regla en BOTH usan el mapeo clásico.
+            [$controller, $method, $parameters] = $destination ?? $this->resolveDirect();
+
             // si el controlador calculado anteriormente no existe...
             if(!class_exists($controller))
                 throw new NotFoundException("La URL indicada no existe.");
@@ -101,23 +163,21 @@ class App extends Kernel{
             
             // Pipeline para la ejecución de los middlewares
             return $this->runPipeline($this->request, $middlewares,
-                function ($request) use ($controllerInstance, $method, $url) {
+                function ($request) use ($controllerInstance, $method, $parameters) {
                     
-                    // Tras sacar controlador y método, lo que queda en el array $url son los parámetros.
-                    // Invoca el método del controlador pasándole los parámetros.
-                    return $controllerInstance->$method(...$url);
+                    // Los argumentos llegan en el orden de sus segmentos en la URL.
+                    return $controllerInstance->$method(...$parameters);
                 });
             
-        // EVALUACIÓN DE ERROES Y EXCEPCIONES
-        // si es un problema de identificación...
         }catch(NotIdentifiedException $e){
+            ErrorHandler::report($e);
             
             // recuperamos la operación para la redirección tras login, que puede ser (por orden de prioridad):
             // - la indicada en la excepción
             // - la operación que se estaba intentando hacer
             // - lo que diga el fichero de config
             // - la portada del sitio
-            $redirectUrl = $e->getUrl() ?? $this->request->get('url') ?? REDIRECT_AFTER_LOGIN ?? '/';
+            $redirectUrl = $e->getUrl() ?? $routedUrl ?? $this->request->get('url') ?? REDIRECT_AFTER_LOGIN ?? '/';
             
             // guardamos en sesión la operación a la que queramos redirigir tras login
             Session::set('_pending_operation', "/{$redirectUrl}");
@@ -126,26 +186,53 @@ class App extends Kernel{
             return redirect('/Login');
             
             
-            // si se produce algún otro tipo de error...
         }catch(Throwable $t){
-            
-            // lo convertimos a una excepción de FastLight (si no lo era ya)
-            if(!($t instanceof FastLightException))
-                $t = FastLightException::fromThrowable($t);
-                
-            // Prepara el mensaje de error en formato HTML.
-            // En modo DEBUG, se añade información adicional al mensaje de error.
-            $message = DEBUG ||  user() && user()->hasRole('ROLE_DEBUG')?
-                (new DebugInformation($t, $controller, $method, $url))->toHtml() :
-                "No se pudo realizar la operación solicitada.";
-            
-            // retorna una respuesta de error (ViewErrorResponse)
-            return abort(500, 'INTERNAL SERVER ERROR', $message, $t);
+            return ErrorHandler::response($t, $controller, $method, $parameters);
         }
     }
     
     
     
+    /**
+     * Resuelve la operación recibida en el parámetro url con el mapeo clásico.
+     *
+     * @return array
+     */
+    private function resolveDirect():array{
+        $url = $this->request->get('url');
+        // libro/add-ejemplar/3 se convierte en LibroController::addEjemplar(3).
+        $segments = $url ? explode('/', rtrim($url, '/')) : [];
+        $controller = empty($segments[0])
+            ? DEFAULT_CONTROLLER
+            : kebabToCamel(strtolower(array_shift($segments)), true).'Controller';
+
+        $method = empty($segments[0])
+            ? DEFAULT_METHOD
+            : kebabToCamel(strtolower(array_shift($segments)));
+
+        return [$controller, $method, $segments];
+    }
+
+
+    /**
+     * Carga las reglas declaradas en PHP y busca el destino de la ruta solicitada.
+     *
+     * @param string $path
+     * @return array|null
+     */
+    private function resolveRoute(string $path):?array{
+        $file = dirname(__DIR__, 2).'/config/routes.php';
+        if(!is_readable($file))
+            throw new ConfigException('No se pudo leer config/routes.php.');
+
+        $routes = require $file;
+        if(!is_array($routes))
+            throw new ConfigException('El fichero config/routes.php debe devolver un array.');
+
+        return (new Router($routes))->match($path);
+    }
+
+
     /**
      * Método handle
      * 
@@ -167,6 +254,3 @@ class App extends Kernel{
         return $this->dispatch();
     }
 }
-
-
-    

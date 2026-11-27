@@ -1,17 +1,17 @@
 <?php
 
-/** ConnectionException 
+/**
+ * ConnectionException
  *
- * Excepción que se produce cuando no se puede conectar con la base de datos.
- * Si se produce una excepción de este tipo, no se puede guardar el error en
- * BDD puesto que no se ha conseguido conectar.
+ * Indica que no se ha podido abrir la conexión con la base de datos.
+ *
+ * Conserva el error de PDO como causa. ErrorHandler puede registrarla en
+ * fichero o en el log del servidor sin volver a conectar.
  *
  * Última revisión: 30/04/2025
- * 
+ *
  * @author Robert Sallent <robertsallent@gmail.com>
- * @since v1.9.4
+ * @since 1.9.4
  */
 
-class ConnectionException extends Exception{}
-    
-    
+class ConnectionException extends DatabaseException{}

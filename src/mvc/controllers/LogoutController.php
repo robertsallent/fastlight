@@ -11,7 +11,11 @@
     
 class LogoutController extends Controller{
     
-    /** Gestiona la operación de logout. */
+    /**
+     * Gestiona la operación de logout.
+     *
+     * @return Response
+     */
     public function index():Response{
         Auth::check();   // solo para usuarios identificados
         Login::clear();  // elimina los datos de sesión y desvincula el usuario      

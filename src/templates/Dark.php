@@ -13,6 +13,11 @@
 class Dark extends Base{
     
     // ficheros CSS para usar con este template
+    /**
+     * Hojas de estilo de la plantilla oscura, agrupadas por dispositivo.
+     *
+     * @var array<string, string|null>
+     */
     protected array $css = [
         'standard'  => '/css/dark.css',
         'tablet'    => '/css/base_tablet.css',

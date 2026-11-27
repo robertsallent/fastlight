@@ -134,7 +134,7 @@ echo toHTML($log->read());
 		</code>
 		</pre>
 		
-		<p>Este es el contenido del fichero, observad que se ha borrado la primera línea del fichero:</p>
+		<p>Este es el contenido del fichero tras retirar las líneas más antiguas necesarias:</p>
 		<div class="border p1 my1">
 		<?php 
     		$log->setMaxSize(150);
@@ -143,9 +143,9 @@ echo toHTML($log->read());
     		echo toHTML($log->read());
 		?>
 		</div>
-		<p><?= "El tamaño ahora es de: <b>".$log->getSize()." bytes</b>" ?>, no pasa nada si excede
-		los 150 bytes por unos pocos bytes, lo que importa es que al añadir una línea nueva al final
-		 eliminará la primera. Si intentamos guardar algunos mensajes más...</p>	
+		<p><?= "El tamaño ahora es de: <b>".$log->getSize()." bytes</b>" ?>. El fichero queda dentro
+			del límite de 150 bytes. Si una entrada por sí sola supera el límite, <code>add()</code>
+			devuelve <code>-1</code> y conserva el contenido anterior.</p>
 		 
 		 <pre>
 		<code>

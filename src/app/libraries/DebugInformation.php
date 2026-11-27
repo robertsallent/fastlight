@@ -1,183 +1,230 @@
 <?php
 
-/** Debug
- *
- * Para preparar mensajes de error cuando la aplicación está en modo DEBUG.
- *
- * Última revisión: 23/03/2025
- *
- * @author Robert Sallent <robertsallent@gmail.com>
+/**
+ * Prepara el informe HTML que acompaña a los errores en modo DEBUG.
  */
-
 class DebugInformation{
-    
-    
-    private Throwable $throwable;
-    private string $controller;
-    private string $method;
-    private array $parameters; 
-    
-    
+
     /**
-     * Constructor de DebugInformation
-     * 
-     * @param Throwable $t error producido
-     * @param string $controlador  controlador solicitado mediante la URL
-     * @param string $metodo método solicitado mediante la URL
-     * @param array $parametros parámetros adicionales en la URL
+     * Excepción o error que origina el informe.
+     *
+     * @var Throwable
+     */
+    private Throwable $throwable;
+    /**
+     * Nombre del controlador al que se dirigió la petición.
+     *
+     * @var string
+     */
+    private string $controller;
+    /**
+     * Método del controlador al que se dirigió la petición.
+     *
+     * @var string
+     */
+    private string $method;
+    /**
+     * Argumentos posicionales de la ruta.
+     *
+     * @var array
+     */
+    private array $parameters;
+
+    /**
+     * Inicializa el informe con el error y los datos de la operación.
+     *
+     * @param Throwable $t Error o excepción que se va a mostrar.
+     * @param string $controlador Nombre del controlador resuelto.
+     * @param string $metodo Método solicitado.
+     * @param array $parametros Argumentos posicionales de la ruta.
      */
     public function __construct(
         Throwable $t,
         string $controlador,
-        string $metodo, 
+        string $metodo,
         array $parametros = []
-        
     ){
-        $this->throwable    = $t;
-        $this->controller   = $controlador;
-        $this->method       = $metodo;
-        $this->parameters   = $parametros;
+        $this->throwable = $t;
+        $this->controller = $controlador;
+        $this->method = $metodo;
+        $this->parameters = $parametros;
     }
-    
+
     /**
-     * Prepara la información de depuración en formato HTML.
-     * 
-     * Se usa desde el fichero App.php, es llamado cuando se produce una excepción.
+     * Genera el informe HTML con los apartados de diagnóstico configurados.
      *
      * @return string
      */
     public function toHtml():string{
-        
-        
-        // mensaje principal del error
-        $mensaje = "<p>".$this->throwable->getMessage()."</p>";
-        
-       
-        $mensaje .= "</section>";
-        
-        // INFORMACIÓN EXTRA PARA AYUDAR A LA DEPURACIÓN
-        $mensaje .= "<section class='m2'>";
-        
-        $mensaje .= "<h2>DEBUG MODE ON</h2>";
-        
-        $mensaje .= "<p>Los datos que se muestran a continuación son visibles porque 
-                     la aplicación se encuentra en <b>modo DEBUG</b>, en producción
-                     nunca debe estar activado este modo. Para desactivarlo pon valor 
-                     <code>false</code> en la constante <code>DEBUG</code> del fichero
-                     <b class='italic'>config.php</b>.</p>";
-        
-        $mensaje .= "<p class='italic'>Opciones seleccionadas en la configuración: <b>".arrayToString(DEBUG_INFO, false, false)."</b>.</p>";
-        
-        // tipo del error producido
-        $mensaje .= "<p>El error que se ha producido es de tipo <b class='maxi'>".($this->throwable->type ?? get_class($this->throwable))."</b>.</p>";
-        
-        $mensaje .= "</section>";
-        
-        // si en el config.php se solicita información del usuario...
-        if(in_array('user', DEBUG_INFO)){
-            
-            $mensaje .= "<section class='m2'>";
-            $mensaje .= "<h3>Datos del usuario y cliente</h3>";
-            
-            if($user = user()){
-                $mensaje .= "<p><span class='label'>Usuario</span> <b>$user->displayname</b> (<i>$user->email</i>).</p>";
-                $mensaje .= "<p><span class='label'>Roles</span> <b>".arrayToString($user->roles, false, false)."</b></p>";
-            }else
-                $mensaje .= "<p>No hay usuario identificado</p>";
-            
-            $mensaje .= "<p><span class='label'>IP remota</span> <b>".request()->getIp()."</b></p>";
-            $mensaje .= "<p><span class='label'>User Agent</span> <i>".request()->getUserAgent()."</i>.</p>";
-            
-            $mensaje .= "</section>";
-        }
-        
-        // si en el config.php se solicita traza del error...
-        if(in_array('trace', DEBUG_INFO)){
-            
-            $mensaje .= "<section class='m2'>";
-            $mensaje .= "<h3>Controlador y método</h3>";
-            
-            // datos de la solicitud concreta
-            $mensaje .= $this->controller ? "<p><span class='label'>Controlador solicitado</span> <b>$this->controller</b></p>" : '';
-            $mensaje .= $this->method ? "<p><span class='label'>Método de controlador</span> <b>$this->method()</b></p>" : '';
-            $mensaje .= $this->parameters ? "<p><span class='label'>Parámetros</span> <b>".arrayToString($this->parameters, false, false)."</b></p>" : '';
-            
-                        
-            // comprueba si ese controlador tiene ese método y éste puede ser invocado
-            $mensaje .= !method_exists($this->controller, $this->method)?
-            "<p>La combinación indicada de controlador y método <b class='error inline-block p1'>NO EXISTE</b>,
-                 comprueba si se trata de un error tipográfico o implementa el método
-                 <code>$this->method()</code> en el fichero <i>mvc/controllers/$this->controller.php</i>.</p>" :
-                 "<p>La combinación indicada de controlador y método <b class='success inline-block p1'>SÍ EXISTE</b>,
-                 así que puede que tengas que revisar el método <b>$this->method()</b>
-                 en <b>$this->controller</b>.</p>";
-            
-            // localización del error
-            $mensaje .= "<h3>Localización del error ".get_class($this->throwable)."</h3>";
-            $mensaje .= "<p><span class='label'>Fichero</span> <b>".$this->throwable->getFile()."</b></p>";
-            $mensaje .= "<p><span class='label'>Línea</span> <b>".$this->throwable->getLine()."</b></p>";
-            $mensaje .= "<p><span class='label'>Error Trace</span></p>";
-            $mensaje .= "<p>".$this->throwable->getTraceAsString().".</p>";
-            
-            $mensaje .= "</section>";
-        }
-        
-        
-         
-        // información de la petición
-        if(in_array('request', DEBUG_INFO)){
-            
-            $mensaje .= "<section class='m2'>";
-            $mensaje .= "<h3>Petición HTTP</h3>";
-            
-            // datos de la petición HTTP
-            $mensaje .= "<p><span class='label'>URL</span> <b>".request()->url."</b></p>";
-            $mensaje .= "<p><span class='label'>Método HTTP</span> <b>".request()->method."</b></p>";
-            
-            // datos recibidos por POST
-            $mensaje .= "<p><span class='label'>POST</span></p><p>";
-            $mensaje .= request()->posts() ?
-                arrayToString(request()->posts(), false, true, '<br>')."</p>":
-                "No se recibieron datos.</p>";
-            
-                
-            // datos recibidos por GET
-            $mensaje .= "<p><span class='label'>GET</span></p><p>";
-            $mensaje .= request()->gets() ?
-                arrayToString(request()->gets(), false, true, '<br>')."</p>":
-                "No se recibieron datos.</p>";
-            
-            // datos recibidos por COOKIE
-            $mensaje .= "<p><span class='label'>COOKIE</span></p><p>";
-            $mensaje .= request()->cookies() ?
-                arrayToString(request()->cookies(), false, true, '<br>')."</p>":
-                "No se recibieron datos.</p>";
-            
-            // datos en FILES
-            $mensaje .= "<p><span class='label'>FILES</span></p><p>";
-            $mensaje .= $_FILES ?
-                arrayToString($_FILES, false, true, '<br>')."</p>":
-                "No se recibieron datos.</p>";
-            
-            $mensaje .= "<p><span class='label'>Token CSRF</span> <b>".(request()->csrfToken ?? ' Ninguno recibido ')."</b></p>";
-            $mensaje .= "<p><span class='label'>URL anterior</span> <b>".(request()->previousUrl ?? ' Sin datos ')."</b></p>";
-                
-            $mensaje .= "</section>";
-        }
-        
+        $type = self::escape($this->throwable->type ?? get_class($this->throwable));
+        $message = self::escape($this->throwable->getMessage() ?: 'Sin mensaje de error.');
+        $options = DEBUG_INFO;
+        $report = <<<HTML
+            <section class="debug-report" aria-label="Informe de depuración">
+                <header class="debug-report-header">
+                    <h2>Informe de depuración</h2>
+                    <p class="debug-error-type"><code>{$type}</code></p>
+                    <p class="debug-error-message">{$message}</p>
+                </header>
+            HTML;
 
-  
-        // información guardada en sesión
-        if(in_array('session', DEBUG_INFO)){
-            $mensaje .= "<section class='m2'>";
-            $mensaje .= "<h3>Variables de sesión</h3>";
-            $mensaje .= "<p><span class='label'>SESSION</span></p><p>".arrayToString(Session::all(), false, true, '<br>')."</p>";
-            
-            $mensaje .= "</section>";
+        // DEBUG_INFO indica qué contexto se puede mostrar debajo del mensaje.
+        if(in_array('trace', $options, true)){
+            $route = self::fields([
+                'Controlador' => $this->controller ?: null,
+                'Método' => $this->method ?: null,
+                'Parámetros de ruta' => $this->parameters ? count($this->parameters) : null,
+                'Archivo' => $this->throwable->getFile(),
+                'Línea' => $this->throwable->getLine(),
+            ]);
+            $report .= self::panel('Origen y traza', $route.self::trace($this->throwable), true);
         }
-         
-        $mensaje .= "<section class='error m2 centrado'> -- Fin del informe de depuración -- ";
-        
-        return $mensaje;
-    }  
+
+        if(in_array('request', $options, true)){
+            $request = request();
+            $http = self::fields([
+                'Método HTTP' => $request->method,
+                'Ruta solicitada' => self::urlWithoutQuery($request->url),
+                'Ruta anterior' => self::urlWithoutQuery($request->previousUrl),
+                'Token CSRF' => $request->csrfToken || isset($request->posts()['csrf_token']) ? 'Recibido' : 'Sin token',
+            ]);
+            $http .= self::payload('GET', $request->gets());
+            $http .= self::payload('POST', $request->posts());
+            $http .= self::payload('Cookies', array_fill_keys(array_keys($request->cookies()), '[oculto]'));
+            $http .= self::payload('Archivos subidos', $_FILES);
+            $report .= self::panel('Petición HTTP', $http);
+        }
+
+        if(in_array('user', $options, true)){
+            $user = user();
+            $request = request();
+            $report .= self::panel('Usuario y cliente', self::fields([
+                'Usuario' => $user->displayname ?? 'Sin identificar',
+                'Correo' => $user->email ?? null,
+                'Roles' => isset($user->roles) ? implode(', ', (array) $user->roles) : null,
+                'IP remota' => $request->getIp(),
+                'Navegador' => $request->getUserAgent(),
+            ]));
+        }
+
+        if(in_array('session', $options, true))
+            $report .= self::panel('Variables de sesión', self::payload('SESSION', Session::all()));
+
+        return $report.'</section>';
+    }
+
+    /**
+     * Escapa un valor antes de insertarlo en el HTML del informe.
+     *
+     * @param string|int $value
+     * @return string
+     */
+    private static function escape(string|int $value):string{
+        return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+
+    // Cada bloque usa el desplegable nativo del navegador, accesible con el teclado.
+    /**
+     * Genera el bloque desplegable de un apartado del informe.
+     *
+     * @param string $title Título visible del apartado.
+     * @param string $content HTML del apartado.
+     * @param bool $open Indica si el apartado se abre inicialmente.
+     * @return string
+     */
+    private static function panel(string $title, string $content, bool $open = false):string{
+        $title = self::escape($title);
+        $openAttribute = $open ? ' open' : '';
+        return "<details class=\"debug-panel\"{$openAttribute}><summary>{$title}</summary>"
+            ."<div class=\"debug-panel-body\">{$content}</div></details>";
+    }
+
+    /**
+     * Genera una lista de campos HTML a partir de sus etiquetas y valores.
+     *
+     * @param array $fields Mapa de etiquetas a valores del informe.
+     * @return string
+     */
+    private static function fields(array $fields):string{
+        $list = '<dl class="debug-fields">';
+        foreach($fields as $label => $value){
+            if($value === null || $value === '')
+                continue;
+
+            $list .= '<div><dt>'.self::escape($label).'</dt><dd>'.self::escape($value).'</dd></div>';
+        }
+        return $list.'</dl>';
+    }
+
+    /**
+     * Extrae la URL sin la cadena de consulta ni el fragmento.
+     *
+     * @param string|null $url URL que se va a presentar en el informe.
+     * @return string|null
+     */
+    private static function urlWithoutQuery(?string $url):?string{
+        return $url === null ? null : substr($url, 0, strcspn($url, '?#'));
+    }
+
+    /**
+     * Genera una lista HTML con las llamadas y sus ubicaciones.
+     *
+     * @param Throwable $throwable Error del que se obtiene la traza.
+     * @return string
+     */
+    private static function trace(Throwable $throwable):string{
+        $frames = $throwable->getTrace();
+        if(!$frames)
+            return '<p>No hay llamadas anteriores en la traza.</p>';
+
+        // Los argumentos pueden contener claves o credenciales. La traza muestra la llamada y su origen.
+        $list = '<h3>Traza de llamadas</h3><ol class="debug-trace" start="0">';
+        foreach($frames as $frame){
+            $call = ($frame['class'] ?? '').($frame['type'] ?? '').($frame['function'] ?? '').'()';
+            $location = isset($frame['file']) ? $frame['file'].':'.($frame['line'] ?? '?') : 'Llamada interna de PHP';
+            $list .= '<li><code>'.self::escape($call).'</code><span>'.self::escape($location).'</span></li>';
+        }
+        return $list.'</ol>';
+    }
+
+    /**
+     * Genera la representación HTML de los datos de un bloque después de ocultar campos sensibles.
+     *
+     * @param string $title Título visible del bloque.
+     * @param array $data Datos que se van a formatear.
+     * @return string
+     */
+    private static function payload(string $title, array $data):string{
+        $title = self::escape($title);
+        $formatted = json_encode(self::redact($data), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE
+            | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR);
+        $content = $data
+            ? '<pre class="debug-data">'.self::escape($formatted ?: '{}').'</pre>'
+            : '<p>Sin datos.</p>';
+
+        return '<div class="debug-payload"><h3>'.$title.'</h3>'.$content.'</div>';
+    }
+
+    /**
+     * Oculta los campos sensibles también dentro de arrays anidados.
+     *
+     * @param array $data
+     * @param int $depth
+     * @return array
+     */
+    private static function redact(array $data, int $depth = 0):array{
+        if($depth >= 6)
+            return ['…' => '[límite de profundidad]'];
+
+        foreach($data as $key => $value){
+            if(preg_match('/password|passwd|contraseñ|passphrase|token|secret|cookie|authorization|api.?key|app.?key|private.?key|credential|tmp_name|php.?sess.?id|^pass$/iu', (string) $key)){
+                $data[$key] = '[oculto]';
+            }elseif(is_array($value)){
+                $data[$key] = self::redact($value, $depth + 1);
+            }elseif(is_object($value)){
+                $data[$key] = '[Objeto '.get_class($value).']';
+            }
+        }
+        return $data;
+    }
 }

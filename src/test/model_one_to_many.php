@@ -25,8 +25,11 @@ class Sale extends Model{};
     
     <?php 
     	// clases del modelo para las pruebas
+        /** Modelo de producto usado en este ejemplo. */
     	class Product extends Model{};
+        /** Modelo de cliente usado en este ejemplo. */
     	class Customer extends Model{};
+        /** Modelo de venta usado en este ejemplo. */
     	class Sale extends Model{};
 	?>
 	
@@ -135,7 +138,8 @@ class Sale extends Model{};
 	<section id="views">
 		<h2>Trabajando con vistas</h2>
 		
-		<?php class V_sale extends Model{} ?>
+		<?php /** Modelo de la vista de ventas usado en el ejemplo de relaciones. */
+class V_sale extends Model{} ?>
 
 		<p>Si queremos información extra del producto, sin sobrecargar en exceso la base de datos, podemos
     	usar el mecanismo de <b>vistas en la BDD</b>.</p>

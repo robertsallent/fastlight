@@ -2,14 +2,13 @@
 
 /**
  * Clase UploadedImage, para realizar operaciones con imágenes subidas
- * 
- * Última modificación: 21/09/2026
- * 
- * @author Robert Sallent <robert@fastlight.org>
- * @since v2.3.1
- * 
- * @since v2.14.0 nuevo método rotate() que permite girar la imagen 90 grados a derecha o izquierda
  *
+ * Última modificación: 21/09/2026
+ *
+ * @author Robert Sallent <robert@fastlight.org>
+ * @since 2.3.1
+ *
+ * @since 2.14.0 nuevo método rotate() que permite girar la imagen 90 grados a derecha o izquierda
  */
 class UploadedImage extends UploadedFile{
 
@@ -20,7 +19,7 @@ class UploadedImage extends UploadedFile{
      * Si el ratio es NULL, mantiene la relación de aspecto original.
      *
      * @param int $maxValue Tamaño máximo del lado más largo.
-     * @param ?float $ratio Relación de aspecto deseada (ej: 4/3). NULL para mantener la proporción original.
+     * @param float|null $ratio Relación de aspecto deseada (ej: 4/3). NULL para mantener la proporción original.
      * @param bool $respectAspect Si es true, adapta el ratio a la orientación de la imagen.
      *
      * @return UploadedImage

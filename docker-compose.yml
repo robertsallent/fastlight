@@ -7,7 +7,7 @@ services:
     build:
       context: ./docker/mysql
       args:
-        mysql_version: 8.0
+        MYSQL_VERSION: "${MYSQL_VERSION:-8.0}"
     container_name: ${PROJECT_NAME}-mysql
     environment:
       MYSQL_DATABASE: ${MYSQL_DATABASE}
@@ -26,8 +26,10 @@ services:
     build:
       context: ./docker/php
       args:
-        php_version: 8.4-apache
+        PHP_VERSION: "${PHP_VERSION:-8.4-apache}"
     container_name: ${PROJECT_NAME}-php-apache
+    environment:
+      BACKUP_DB_CA: "${BACKUP_DB_CA:-}"
     ports:
       - "8080:80"
     volumes:

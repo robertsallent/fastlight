@@ -5,7 +5,9 @@
             "Número de visitas",
             "Estadísticas de visitas para todas las URLs de la aplicación"
         ) ?>           
-        <?= $template->css() ?>    		
+        <?= $template->css() ?>
+        <link rel="stylesheet" href="/css/components/filter-dialog.css">
+        <script src="/js/components/filter-dialog.js" defer></script>
 	</head>
 	
 	<body>

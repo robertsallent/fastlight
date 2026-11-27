@@ -27,7 +27,7 @@ Como todo framework, dispone de herramientas para facilitar las tareas necesaria
 
 - Integración con Docker.
 - Patrón de diseño MVC con kernel / controlador frontal. 
-- Dispatcher con mapeo directo de URL a controlador y metodo.
+- Dispatcher con mapeo directo y router configurable.
 - ORM con Query builder y clase base para los modelos, que hace uso de PDO con sentencias preparadas y "magia".
 - Autoload mediante mapa de clases.
 - Middleware.
@@ -61,8 +61,6 @@ Como todo framework, dispone de herramientas para facilitar las tareas necesaria
 <h3>Lo que incoroprará en futuras versiones:</h3>
                        
 - API Keys.
-- Router.
-- Configuración de entorno .env.
 - ...
     				
   
@@ -78,8 +76,9 @@ Actualmente, la versión 2.8.0 del framework ha sido testeada en PHP 8.2 con MyS
 
 <h2>Integración con Docker</h2>
 
-Si dispones de Docker instalado en el equipo, para montar el servidor con las
-versiones adecuadas de PHP y Mysql, tan solo tienes que hacer por terminal:
+Para montar el servidor con Docker, copia `.env.example` a `.env` en la raíz si
+todavía no existe y completa las contraseñas de MySQL. Después, levanta los
+servicios con este comando.
 
 docker-compose up -d
 
@@ -91,7 +90,103 @@ Para realizar las pruebas, en el navegador escribe:
 - Pruebas de la aplicación: localhost:8080 
 - Phpmyadmin: localhost:8081
 
+<h2>Rutas</h2>
+
+Selecciona el modo con `ROUTING` en `src/config/config.php`.
+
+| Modo | Cómo se resuelve la petición |
+| --- | --- |
+| `DIRECT` | FastLight deduce el controlador y el método de la URL. Por ejemplo, `/admin/panel` llama a `AdminController::panel()`. |
+| `ROUTER` | FastLight busca la primera regla coincidente en `src/config/routes.php`. Si no encuentra ninguna, devuelve un 404. |
+| `BOTH` | FastLight consulta el fichero de rutas primero y usa el mapeo directo si no encuentra ninguna coincidencia. |
+
+El fichero `src/config/routes.php` devuelve un array de rutas. Cada entrada indica el
+controlador y el método al que se dirige la petición. Por ejemplo:
+
+```php
+'/estadisticas/{page}' => [StatController::class, 'list'],
+```
+
+`/estadisticas/2?orden=fecha` invoca `StatController::list(2)`. La consulta sigue
+disponible en la petición. Cada variable entre llaves ocupa un segmento y los
+argumentos se pasan al método de izquierda a derecha. Las rutas admiten la barra
+final opcional. En ambos tipos de mapeo se ignoran las mayúsculas de las partes
+fijas de la ruta y se conserva la escritura de los parámetros.
+
+En el mapeo directo, `/FORGOT-PASSWORD` se resuelve como
+`ForgotPasswordController::index()`. El nombre de controlador se convierte de
+kebab-case a PascalCase y el nombre de método a camelCase.
+
+Coloca las reglas literales antes de las variables que puedan coincidir con ellas.
+Al usar `ROUTER`, declara las rutas de los enlaces, formularios y redirecciones
+de tu aplicación. Usa `BOTH` para introducir reglas de forma gradual.
+
+<h2>Configuración local</h2>
+
+Copia `src/config/.env.example` a `src/config/.env` si el fichero local todavía no
+existe. Ahí puedes configurar la URL, el router, el correo, la conexión PDO, la sesión,
+las subidas y las opciones de depuración. El fichero local está excluido de Git.
+
+Durante el arranque, `src/public/index.php` registra el autoload y carga el entorno.
+`config.php` usa los ajustes obtenidos para definir las constantes de la aplicación.
+
+Cada línea define un ajuste con `NOMBRE=valor`. Los comentarios empiezan por `#`
+al principio de la línea. Escribe los booleanos como `true` o `false`. Usa comillas
+simples para valores literales como rutas de Windows y comillas dobles con escapes
+JSON si necesitas incluir comillas o espacios al principio o al final. FastLight
+busca primero el ajuste en `src/config/.env`, después en el entorno del proceso PHP
+y finalmente usa el valor por defecto de `config.php`.
+
+Con Docker, el `.env` de la raíz configura Compose y la inicialización de MySQL.
+Comprueba que `DB_NAME` corresponda a la base que vas a usar y que `DB_PASS` coincida
+con la contraseña de `DB_USER`. Si usas `root`, corresponde a `MYSQL_ROOT_PASSWORD`.
+Si usas la cuenta de `MYSQL_USER`, corresponde a `MYSQL_PASSWORD`.
+
+En producción, configura `DEBUG=false`, `DISPLAY_ERRORS=false` y `TEST_ENABLED=false`.
+Con HTTPS, activa `SESSION_COOKIE_SECURE=true`.
+
+<h3>Clave de la aplicación</h3>
+
+`APP_KEY` se usa para los hashes de contraseña y para cifrar el ZIP de backup.
+En instalaciones nuevas con datos reales, elige una clave aleatoria privada de al
+menos 32 bytes. La clave pública de la plantilla sirve para las cuentas de ejemplo
+del SQL inicial. Si usas otra clave, genera las contraseñas de esas cuentas con ella.
+
+Conserva la misma clave mientras uses la misma base de datos. Si se pierde o se cambia,
+habrá que restablecer las contraseñas ya protegidas con esa clave. Las cuentas con hashes
+MD5 se migran automáticamente tras un inicio de sesión correcto. Conserva también
+las claves anteriores si necesitas abrir copias que se cifraron con ellas.
+
+<h3>Recuperación de contraseña</h3>
+
+El formulario de recuperación envía un enlace de un solo uso que caduca en 30
+minutos. Configura `APP_URL` en `src/config/.env` con la dirección desde la que
+los usuarios acceden a esa instalación. En producción, usa una URL HTTPS.
+
+MySQL crea `password_resets` al inicializar Docker con un volumen nuevo. Si una base
+existente aún no tiene esa tabla, selecciónala en phpMyAdmin y ejecuta solo el bloque
+`CREATE TABLE IF NOT EXISTS password_resets` que está al final de
+`docker/mysql/initdb/basic_tables.sql`. El fichero completo borra y vuelve a crear
+la base de datos.
+
 <h2>Consideraciones</h2>
+
+<h3>Backup desde el panel de administración</h3>
+
+En producción, sirve el panel por HTTPS. El formulario pide la contraseña del
+administrador y el ZIP se abre con `APP_KEY`. Comparte el archivo solo con personas
+autorizadas y mantén la clave privada, ya que también protege los hashes de login.
+
+Para verificar TLS con una CA privada de MySQL, monta su certificado de CA en el
+contenedor PHP y configura `BACKUP_DB_CA` con la ruta interna del certificado.
+En desarrollo, con `DEBUG` activo y el servicio Docker `mysql`, se permite su
+certificado autofirmado si no se ha configurado una CA.
+
+Las credenciales para el volcado se leen de `src/config/config.php`. Si usas una cuenta
+dedicada para la aplicación, concede únicamente los permisos necesarios. Para el volcado
+de tablas, vistas y disparadores, el cliente necesita `SELECT`, `SHOW VIEW` y `TRIGGER`
+según los objetos presentes. La imagen PHP incluye el cliente MariaDB. Usa el cliente
+`mariadb` para restaurar el SQL extraído del ZIP.
 
 Ha sido desarrollado completamente desde cero por <a href="https://robertsallent.com">Robert Sallent</a> y no tiene dependencias con paquetes externos. Su funcionamiento se explica en detalle en los cursos de <a href="https://php.net">PHP</a> y desarrollo web, que imparte desde 2010, en distintos <a href="https://serveiocupacio.gencat.cat/es/soc/com-ens-organitzem/centres-propis-formacio-cifo-cfpa/centres-dinnovacio-i-formacio-ocupacional-cifo/index.html">Centros de Innovación y Formación Ocupacional</a> (CIFO) de la província de Barcelona para la Generalitat de Catalunya.
         		   	   

@@ -1,19 +1,57 @@
 <?php
 
-/** Funciones helper para realizar tareas habituales.
- * 
+/**
+ * Funciones helper para realizar tareas habituales.
+ *
  * Última revisión: 21/09/2026
- * 
+ *
  * @author Robert Sallent <robert@fastlight.org>
- * 
- * @since v1.4.2 añadidos request() y user().
- * @since v1.7.4 añadidos helpers formatInt() y formatFloat()
- * @since v2.0.0 añadido el helper humanDate()
- * @since v2.1.0 añadidas snakeToCamel() y snake()
- * @since v2.4.3 nuevas funciones kebab(), camel(), fromKebab(), fromCamel(), fromSnake(), kebabToCamel() y camelToKebab()
- * @since v2.9.0 nueva función pascalToSnake()
- * @since v2.12.0 nuevo helper e()
+ *
+ * @since 1.4.2 añadidos request() y user().
+ * @since 1.7.4 añadidos helpers formatInt() y formatFloat()
+ * @since 2.0.0 añadido el helper humanDate()
+ * @since 2.1.0 añadidas snakeToCamel() y snake()
+ * @since 2.4.3 nuevas funciones kebab(), camel(), fromKebab(), fromCamel(), fromSnake(), kebabToCamel() y camelToKebab()
+ * @since 2.9.0 nueva función pascalToSnake()
+ * @since 2.12.0 nuevo helper e()
+ */
+
+
+/*
+ |--------------------------------------------------------------------------
+ | CONFIGURACIÓN DE ENTORNO
+ |--------------------------------------------------------------------------
 */
+
+
+/**
+ * Obtiene un ajuste del fichero local, del entorno del proceso o del valor por defecto.
+ *
+ * La búsqueda sigue ese orden. El tipo del valor por defecto determina la conversión.
+ * Sin valor por defecto, devuelve el texto original o null si falta la variable.
+ *
+ * @param string $name Nombre del ajuste, por ejemplo DB_PORT.
+ * @param string|int|bool|null $default Valor de respaldo y tipo esperado.
+ * @return string|int|bool|null Valor resuelto.
+ * @throws RuntimeException Si falla la carga o un ajuste entero o booleano es inválido.
+ */
+function env(string $name, string|int|bool|null $default = null):string|int|bool|null{
+    $value = App::loadEnv()[$name] ?? getenv($name);
+
+    // getenv() devuelve false si falta la variable. Una cadena vacía sigue siendo un valor.
+    if($value === false)
+        return $default;
+
+    if($default === null || is_string($default))
+        return $value;
+
+    $filter = is_bool($default) ? FILTER_VALIDATE_BOOLEAN : FILTER_VALIDATE_INT;
+    $typed = filter_var($value, $filter, FILTER_NULL_ON_FAILURE);
+    if($value === '' || $typed === null)
+        throw new RuntimeException("Valor incorrecto para {$name} en la configuración de entorno.");
+
+    return $typed;
+}
 
 
 
@@ -27,8 +65,9 @@
 /**
  * Función para volcar el contenido de variables sobre el documento.
  * Útil para depuración.
- * 
- * @param mixed $thing variable a mostrar.
+ *
+ * @param mixed ...$things variable a mostrar.
+ * @return void
  */
 function dump(...$things){
     echo "<pre>";
@@ -41,11 +80,12 @@ function dump(...$things){
 
 
 /**
- * Dump and Die, vuelca el contenido de variables sobre el documento 
- * y detiene la ejecución. 
- * 
+ * Dump and Die, vuelca el contenido de variables sobre el documento
+ * y detiene la ejecución.
+ *
  * @param mixed $thing variable a mostrar.
  * @param string $message mensaje a mostrar al finalizar la ejecución.
+ * @return void
  */
 function dd($thing, string $message = 'Se detuvo la ejecución.'){
     dump($thing);
@@ -279,10 +319,11 @@ function fromKebab(
 }
 
 
-/** Pasa de camel case a texto
+/**
+ * Pasa de camel case a texto
  *
  * @param string $texto texto a convertir
- * @param bool $capitalize si queremos las iniciales de cada palabra en mayúsculas
+ * @param bool $capitalizar si queremos las iniciales de cada palabra en mayúsculas
  * @return string resultado
  */
 
@@ -414,8 +455,9 @@ function makeLists(string $html) {
 
 /**
  * Convierte los enlaces de texto en enlaces HTML
- * 
- * @param string $texto texto donde realizar la sustitución
+ *
+ * @param string $html texto donde realizar la sustitución
+ * @return string
  */
 function makeLinks(string $html): string {
      return preg_replace_callback(
@@ -432,9 +474,9 @@ function makeLinks(string $html): string {
 
 /**
  * Convierte las líneas que comiencen por _hx en cabeceras de orden x (<hx>)
- * 
+ *
  * @param string $html
- * @return string|array|NULL
+ * @return string|array|null
  */
 function makeHeaders(string $html = '') {
     // Buscar todas las líneas que comiencen por _h[1-6]
@@ -483,6 +525,16 @@ function makeBold(string $html): string{
 
 /**
  * Procesa un texto para mostrarlo como HTML.
+ *
+ * @param string|null $text
+ * @param bool $endLines
+ * @param bool $lists
+ * @param bool $headers
+ * @param bool $links
+ * @param bool $paragraphs
+ * @param bool $bold
+ * @param bool $emails
+ * @return string
  */
 function toHTML(
     ?string $text    = null,
@@ -591,6 +643,7 @@ function formatInt(int $number):string{
  *
  * @param float $number el número a formatear
  *
+ * @param int $decimal
  * @return string el número formateado
  */
 function formatFloat(float $number, int $decimal = 0):string{
@@ -687,12 +740,12 @@ function request(){
  *
  * @param string $name nombre de la vista, sin la extensión.
  * @param array $parameters array asociativo con los datos que se le pasan a la vista.
- * @param int $httpcode código HTTP de la respuesta
+ * @param int $httpCode código HTTP de la respuesta
  * @param string $status frase de estado HTTP
-
- * 
+ *
+ *
  * @return ViewResponse
- * 
+ *
  * @throws ViewException en caso de que algo falle.
  */
 function view(
@@ -724,12 +777,11 @@ function viewExists(string $name):bool{
  * @param int $code código HTTP del error.
  * @param string $status texto de estado http
  * @param string $message mensaje para mostrar.
- * @param Throwable $t error o excepción producida, para preparar mejor la respuesta
+ * @param Throwable|null $t error o excepción producida, para preparar mejor la respuesta
  *
- * @return Response 
- * 
+ * @return Response
+ *
  * @throws ViewException si no encuentra la vista.
- *
  */
 function abort(
     int $code           = 500,
@@ -751,14 +803,11 @@ function abort(
 
 /**
  * helper que permite realizar redirecciones de forma simple.
- * 
+ *
  * @param string $url URL a la que queremos redireccionar.
  * @param int $delay retardo en la redirección.
  * @param int $httpCode código HTTP
  * @param string $status frase de estado HTTP
- * @param string $contentType tipo MIME de la respuesta
- * @param bool $die finalizar la ejecución tras la redirección?
- * 
  * @return RedirectResponse
  */
 function redirect(
@@ -811,7 +860,7 @@ function user(){
  * Si no existe un valor anterior, retorna el valor almacenado en la BDD,
  * si se ha proporcionado. En caso contrario, retorna una cadena vacía.
  *
- * @param string      $inputName Nombre del input a recuperar.
+ * @param string $inputName Nombre del input a recuperar.
  * @param string|null $dbValue Valor actual almacenado en la BDD.
  *
  * @return string Valor que debe mostrarse en el input.
@@ -830,8 +879,8 @@ function old(
  * Prioriza el valor de la petición anterior. Si no existe,
  * utiliza el valor almacenado en la BDD.
  *
- * @param string      $inputName Nombre del input.
- * @param string      $value Valor a comprobar.
+ * @param string $inputName Nombre del input.
+ * @param string $value Valor a comprobar.
  * @param string|null $dbValue Valor actual almacenado en la BDD.
  *
  * @return string "selected" o cadena vacía.
@@ -854,9 +903,9 @@ function oldSelected(
  * Prioriza el valor de la petición anterior. Si no existe,
  * utiliza el valor almacenado en la BDD.
  *
- * @param string      $inputName Nombre del input.
- * @param string|int      $value Valor a comprobar.
- * @param bool        $default Si debe estar marcado por defecto.
+ * @param string $inputName Nombre del input.
+ * @param string|int $value Valor a comprobar.
+ * @param bool $default Si debe estar marcado por defecto.
  * @param string|null $dbValue Valor actual almacenado en la BDD.
  *
  * @return string "checked" o cadena vacía.

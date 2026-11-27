@@ -5,8 +5,11 @@
 	
 	<?php 
     	// clases del modelo para las pruebas
+        /** Modelo de producto usado en este ejemplo. */
     	class Product      extends Model{};
+        /** Modelo de cliente usado en este ejemplo. */
     	class Customer     extends Model{};
+        /** Modelo de venta usado en este ejemplo. */
     	class Sale         extends Model{};
 	?>
 
@@ -78,7 +81,7 @@ class Sale extends Model{};
         'displayname' => 'Robert',
         'email'       => 'robert@fastlight.com',
         'phone'       => '12345612345',
-        'password'    =>  md5('Hola')
+        'password'    =>  User::hashPassword('Hola')
     ]);
     	</code>
     	</pre>
@@ -89,7 +92,7 @@ class Sale extends Model{};
                 'displayname' => 'Robert',
                 'email'       => 'robert@fastlight.com',
                 'phone'       => '12345612345',
-                'password'    =>  md5('Hola')
+                'password'    =>  User::hashPassword('Hola')
             ]);
             
             echo "<p>Usuario <b>creado con id $user->id</b>.</p>";
@@ -205,9 +208,9 @@ class Sale extends Model{};
     	
     	<p>Para borrar entidades de la BDD, podemos usar el método estático <code>delete()</code>,
     	que <b>elimina un registro a partir de su id</b>.
-    	Por ejemplo: <code>$rows = User::delete(<?= $idUser ?>)</code>.</p>
+    	Por ejemplo: <code>$rows = User::delete(<?= $user->id ?>)</code>.</p>
     	
-    	<p class='bold'><?= User::delete($user->id) ? "Usuario $idUser borrado correctamente" : "No se pudo borrar $idUser" ?>.</p>
+    	<p class='bold'><?= User::delete($user->id) ? "Usuario {$user->id} borrado correctamente" : "No se pudo borrar $user->id" ?>.</p>
     
     </section>
 

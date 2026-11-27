@@ -1,23 +1,54 @@
 <?php
 /**
  * This is a PHP library that handles calling reCAPTCHA.
- * 
+ *
  * @copyright Copyright (c) 2014, Google Inc.
- * @link      http://www.google.com/recaptcha
- * */
+ * @link http://www.google.com/recaptcha
+ */
 
 /**
  * A ReCaptchaResponse is returned from checkAnswer().
  */
 class ReCaptchaResponse{
+    /**
+     * Resultado de la verificación del desafío.
+     *
+     * @var bool
+     */
     public $success;
+    /**
+     * Código o lista de códigos de error de la verificación.
+     *
+     * @var string|array|null
+     */
     public $errorCodes;
 }
 
+/** Cliente de la API de verificación de reCAPTCHA. */
 class ReCaptcha{
+    /**
+     * URL de administración para obtener las claves de reCAPTCHA.
+     *
+     * @var string
+     */
     private static $_signupUrl = "https://www.google.com/recaptcha/admin";
+    /**
+     * URL a la que se envían las solicitudes de verificación.
+     *
+     * @var string
+     */
     private static $_siteVerifyUrl = "https://www.google.com/recaptcha/api/siteverify?";
+    /**
+     * Clave privada utilizada al consultar el servicio de verificación.
+     *
+     * @var string
+     */
     private $_secret;
+    /**
+     * Versión del cliente PHP de reCAPTCHA.
+     *
+     * @var string
+     */
     private static $_version = "php_1.0";
 
     /**
@@ -56,9 +87,9 @@ class ReCaptcha{
      * Submits an HTTP GET to a reCAPTCHA server.
      *
      * @param string $path url path to recaptcha server.
-     * @param array  $data array of parameters to be sent.
+     * @param array $data array of parameters to be sent.
      *
-     * @return array response
+     * @return string|false Cuerpo de la respuesta, o false si falla la lectura.
      */
     private function _submitHTTPGet($path, $data)
     {
@@ -71,8 +102,8 @@ class ReCaptcha{
      * Calls the reCAPTCHA siteverify API to verify whether the user passes
      * CAPTCHA test.
      *
-     * @param string $remoteIp   IP address of end user.
-     * @param string $response   response string from recaptcha verification.
+     * @param string $remoteIp IP address of end user.
+     * @param string $response response string from recaptcha verification.
      *
      * @return ReCaptchaResponse
      */

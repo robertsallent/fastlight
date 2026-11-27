@@ -88,4 +88,8 @@ COPY . .
 
 RUN chown -R www-data:www-data /var/www/html
 
+# Cliente del backup. Capa separada para reutilizar la compilación de extensiones PHP.
+RUN apt-get update && apt-get install -y mariadb-client \
+    && rm -rf /var/lib/apt/lists/*
+
 EXPOSE 80

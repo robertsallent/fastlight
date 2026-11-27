@@ -2,7 +2,9 @@
 
 /** ViewException 
  *
- * Para distinguir las excepciones que se producen en las vistas.
+ * Indica que ha fallado la carga de una plantilla o el renderizado de una vista.
+ *
+ * La excepción original queda accesible mediante getPrevious().
  *
  * Última revisión: 23/03/2025
  * 
@@ -10,5 +12,3 @@
  */
 
 class ViewException extends FastLightException{}
-    
-    

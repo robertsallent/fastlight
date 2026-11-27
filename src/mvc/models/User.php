@@ -1,12 +1,13 @@
 <?php
 
-/** Clase User
+/**
+ * Clase User
  *
  * Modelo para los usuarios en FastLight.
  *
- * @author Robert Sallent <robertsallent@gmail.com>
- * 
  * Última revisión: 15/10/2025
+ *
+ * @author Robert Sallent <robertsallent@gmail.com>
  */
 
 class User extends Model{
@@ -23,79 +24,132 @@ class User extends Model{
     /**
      * Retorna un usuario a partir de un teléfono y un email. Lo usaremos
      * en la opción "olvidé mi password".
-     * 
+     *
      * @param string $phone número de teléfono.
      * @param string $email email.
-     * 
-     * @return User|NULL el usuario recuperado o null si no existe la combinación de email y teléfono.
+     *
+     * @return User|null el usuario recuperado o null si no existe la combinación de email y teléfono.
      */
     public static function getByPhoneAndMail(
         string $phone,
         string $email
     ):?User{
         
-        // prepara la consulta
-        $consulta = "SELECT * FROM users WHERE phone = '$phone' AND email = '$email' ";
-        
-        // ejecuta la consulta
-        if($usuario = DB::select($consulta, self::class))
-            $usuario->parseJsonFields();
-         
-        // retorna el usuario
+        $usuario = QueryBuilder::select('users')
+            ->where('phone = ?', $phone)
+            ->where('email = ?', $email)
+            ->getAndFetch(self::class);
+
+        $usuario?->parseJsonFields();
         return $usuario;
     }
     
          
     /**
      * Método encargado de comprobar que el login es correcto y recuperar el usuario.
-     * 
+     *
      * Permitiremos la identificación por email, teléfono o cualquiera de los dos, esto
      * se configura en el fichero de configuración.
-     * 
-     * Se podrían usar otros campos, pero deben ser únicos y se debe permitir expresamente 
+     *
+     * Se podrían usar otros campos, pero deben ser únicos y se debe permitir expresamente
      * en el fichero de configuración (por seguridad)
-     * 
+     *
      * @param string $user nombre de usuario (email, teléfono o el campo que vayamos a usar)
      * @param string $password clave del usuario.
-     * 
-     * @return User|NULL si la identificación es correcta retorna el usuario, en caso contrario NULL.
+     *
+     * @return User|null si la identificación es correcta retorna el usuario, en caso contrario NULL.
      */
     public static function authenticate(
-        string $user        = '',      
-        string $password    = ''    // debe llegar encriptado con MD5           
+        string $user = '',
+        #[\SensitiveParameter] string $password = ''
     ):?User{
-        
-        // toma el campo para login del ficheroo de configuración
-        $field = defined('LOGIN_FIELD')? LOGIN_FIELD : 'email';
-        
-        // comienza a preparar la consulta
-        $consulta = "SELECT * FROM users WHERE ";
-        
-        switch(strtolower($field)){
-            case 'email':   $consulta .= "email='{$user}' "; break;
-            case 'phone':   $consulta .= "phone='{$user}' "; break;
-            case 'both':    $consulta .= "(email='{$user}' OR phone='{$user}') "; break;
-            default:        
-                if(!ALLOW_OTHER_LOGIN_FIELD)
-                    throw new ConfigException("Para permitir otros campos de login, que no sean 'email', 'phone' o 'both', hay que indicarlo expresamente en el fichero de configuración.");
-                    
-                $consulta .= "{$field}='{$user}' ";
+        $field = strtolower(defined('LOGIN_FIELD') ? LOGIN_FIELD : 'email');
+        $query = QueryBuilder::select('users');
+
+        if($field === 'both'){
+            $query->where('email = ?', $user)->whereOr('phone = ?', $user);
+        }else{
+            if(!in_array($field, ['email', 'phone'], true)
+                && (!ALLOW_OTHER_LOGIN_FIELD || !preg_match('/\A[a-z_][a-z0-9_]*\z/', $field)))
+                throw new ConfigException('El campo de login configurado no está permitido.');
+
+            $query->where("`{$field}` = ?", $user);
         }
-        
-        // preparación de la consulta
-        $consulta .= "AND password='$password'";
-        
-        // ejecución de la consulta
-        $usuario = DB::select($consulta, self::class);
-        
-        if($usuario)
+
+        foreach($query->getAndFetchAll(self::class) as $usuario){
+            $stored = $usuario->password;
+
+            if(!$usuario->verifyPassword($password))
+                continue;
+
+            if(password_needs_rehash($stored, PASSWORD_DEFAULT)){
+                $replacement = self::hashPassword($password);
+                $updated = QueryBuilder::update('users')
+                    ->field('password', $replacement)
+                    ->where('id = ?', $usuario->id)
+                    ->where('BINARY password = ?', $stored)
+                    ->edit();
+
+                if(!$updated)
+                    continue;
+
+                $usuario->password = $replacement;
+            }
+
             $usuario->parseJsonFields();
-        
-        return $usuario;
-    }   
-    
-    
-    
+            return $usuario;
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Comprueba la contraseña de esta cuenta, también al confirmar una operación sensible.
+     *
+     * @param string $password
+     * @return bool
+     */
+    public function verifyPassword(#[\SensitiveParameter] string $password):bool{
+        $stored = $this->password;
+        $prepared = self::preparePassword($password);
+
+        // Permite que las cuentas antiguas se sigan migrando en el login.
+        return preg_match('/\A[0-9a-f]{32}\z/i', $stored)
+            ? hash_equals(strtolower($stored), md5($password))
+            : password_verify($prepared, $stored);
+    }
+
+
+    /**
+     * Genera el hash que se guarda en la base de datos.
+     *
+     * @param string $password
+     * @return string
+     */
+    public static function hashPassword(
+        #[\SensitiveParameter] string $password
+    ):string{
+        return password_hash(self::preparePassword($password), PASSWORD_DEFAULT);
+    }
+
+
+    /**
+     * Aplica la clave de la aplicación y produce una entrada apta para bcrypt.
+     *
+     * @param string $password
+     * @return string
+     */
+    private static function preparePassword(
+        #[\SensitiveParameter] string $password
+    ):string{
+        if(!defined('APP_KEY') || strlen(APP_KEY) < 32)
+            throw new ConfigException('Configura APP_KEY con una clave privada de al menos 32 caracteres.');
+
+        return hash_hmac('sha256', $password, APP_KEY);
+    }
+
+
     /**
      * Método que obtiene la lista de roles de un usuario.
      * 

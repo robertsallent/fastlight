@@ -2,26 +2,51 @@
 
 /**
  * Clase para construir y ejecutar consultas SQL mediante PDO y sentencias preparadas.
- * 
+ *
  * Permite crear consultas SELECT, INSERT, UPDATE, DELETE y CALL con parámetros.
  * Facilita la construcción de consultas complejas con cláusulas WHERE, ORDER BY y LIMIT.
- * 
+ *
  * Aún en desarrollo, faltan muchas cosas por implementar que de momento se suplen mediante
  * los métodos de la clase DB.
- * 
+ *
  * DEPENDENCIAS: helpers.php
  * Última modificación: 19/09/2026
- * 
+ *
  * @author Robert Sallent <robert@fastlight.org>
- * @since v2.4.0
+ * @since 2.4.0
  */
 class QueryBuilder{
     
     /* Tipos de consulta soportados */
+    /**
+     * Identificador de una consulta de selección.
+     *
+     * @var int
+     */
     const SELECT   = 1; 
+    /**
+     * Identificador de una consulta de inserción.
+     *
+     * @var int
+     */
     const INSERT   = 2;
+    /**
+     * Identificador de una consulta de actualización.
+     *
+     * @var int
+     */
     const UPDATE   = 3;  
+    /**
+     * Identificador de una consulta de eliminación.
+     *
+     * @var int
+     */
     const DELETE   = 4;
+    /**
+     * Identificador de una llamada a un procedimiento almacenado.
+     *
+     * @var int
+     */
     const CALL     = 5;
     
     /** @var int $type Tipo de consulta (SELECT, INSERT, UPDATE, DELETE, CALL) */
@@ -39,7 +64,7 @@ class QueryBuilder{
     /** @var array $where Condiciones WHERE */
     protected array $where  = [];
 
-    /** @var array $groups Grupos para el GROUP BY */
+    /** @var array $group Grupos para el GROUP BY */
     protected array $group = [];
 
     /** @var array $order Cláusulas ORDER BY */
@@ -63,12 +88,13 @@ class QueryBuilder{
     // CONSTRUCCIÓN DE INSTANCIAS DEL QueryBuilder
     // ---------------------------------------------------------------------------
     
-    /** Constructor de la clase 
-     * 
+    /**
+     * Constructor de la clase
+     *
      * @param int $type tipo de consulta
-     * @param sring $table tabla sobre la que ejecutar la consulta
+     * @param string $table tabla sobre la que ejecutar la consulta
      * @param PDO|null $pdo conexión PDO (opcional)
-    */
+     */
     public function __construct(
         int $type, 
         string $table, 
@@ -112,10 +138,10 @@ class QueryBuilder{
     
     /**
      * Crea una instancia del QueryBuilder para una consulta SELECT
-     * 
+     *
      * @param string $table tabla sobre la que trabajar
-     * @param PDO $pdo conexión PDO a usar
-     * 
+     * @param PDO|null $pdo conexión PDO a usar
+     *
      * @return QueryBuilder
      */
     public static function select(
@@ -130,7 +156,7 @@ class QueryBuilder{
      * Crea una instancia del QueryBuilder para una consulta INSERT
      *
      * @param string $table tabla sobre la que trabajar
-     * @param PDO $pdo conexión PDO a usar
+     * @param PDO|null $pdo conexión PDO a usar
      *
      * @return QueryBuilder
      */
@@ -146,7 +172,7 @@ class QueryBuilder{
      * Crea una instancia del QueryBuilder para una consulta UPDATE
      *
      * @param string $table tabla sobre la que trabajar
-     * @param PDO $pdo conexión PDO a usar
+     * @param PDO|null $pdo conexión PDO a usar
      *
      * @return QueryBuilder
      */
@@ -162,7 +188,7 @@ class QueryBuilder{
      * Crea una instancia del QueryBuilder para una consulta DELETE
      *
      * @param string $table tabla sobre la que trabajar
-     * @param PDO $pdo conexión PDO a usar
+     * @param PDO|null $pdo conexión PDO a usar
      *
      * @return QueryBuilder
      */
@@ -241,7 +267,7 @@ class QueryBuilder{
     /** Añade un campo y su valor (si aplica) a la consulta
      * 
      * @param string $field Nombre del campo
-     * @param mixed|null $value Valor del campo (opcional, solo para INSERT, UPDATE y CALL)
+     * @param mixed $value Valor del campo (opcional, solo para INSERT, UPDATE y CALL)
      * @return QueryBuilder La instancia actual para encadenamiento
     */
     public function field(string $field, $value = null): QueryBuilder{
@@ -271,7 +297,7 @@ class QueryBuilder{
     /** Añade una condición WHERE a la consulta
      * 
      * @param string $condition Condición SQL (puede incluir ? para parámetros)
-     * @param mixed|null $value Valor para el parámetro (opcional)
+     * @param mixed $value Valor para el parámetro (opcional)
      * @return QueryBuilder La instancia actual para encadenamiento
     */
     public function where(string $condition, mixed $value = null): QueryBuilder{
@@ -289,7 +315,7 @@ class QueryBuilder{
     /** Añade una condición WHERE con AND a la consulta
      * 
      * @param string $condition Condición SQL (puede incluir ? para parámetros)
-     * @param mixed|null $value Valor para el parámetro (opcional)
+     * @param mixed $value Valor para el parámetro (opcional)
      * @return QueryBuilder La instancia actual para encadenamiento
     */
     public function whereAnd(string $condition, mixed $value = null): QueryBuilder{
@@ -300,7 +326,7 @@ class QueryBuilder{
     /** Añade una condición WHERE con OR a la consulta
      * 
      * @param string $condition Condición SQL (puede incluir ? para parámetros)
-     * @param mixed|null $value Valor para el parámetro (opcional)
+     * @param mixed $value Valor para el parámetro (opcional)
      * @return QueryBuilder La instancia actual para encadenamiento
     */
     public function whereOr(string $condition, mixed $value = null): QueryBuilder{
@@ -525,11 +551,12 @@ class QueryBuilder{
     }
 
     
-    /** Configura la consulta para agrupar resultados
-     * 
-     * @param array $group grupos
+    /**
+     * Configura la consulta para agrupar resultados
+     *
+     * @param array|string $group grupos
      * @return QueryBuilder La instancia actual para encadenamiento
-    */
+     */
     public function group(
         string|array $group  = []
     ): QueryBuilder{
@@ -624,13 +651,14 @@ class QueryBuilder{
     // --------------------------------------------------------------------------- 
      
     
-    /** Prepara la consulta SQL
-     * 
+    /**
+     * Prepara la consulta SQL
+     *
      * Si se le pasa una instancia de PDO, la anterior es reemplazada (si la hubiera)
-     * 
-     * @param PDO $pdo Conexión PDO
+     *
+     * @param PDO|null $pdo Conexión PDO
      * @return QueryBuilder La instancia actual para encadenamiento
-    */
+     */
     public function prepare(?PDO $pdo = null): QueryBuilder{
         $this->pdo = $pdo ?? $this->pdo ?? DB::get();
         $this->pdoStatement = $this->pdo->prepare($this->getSQL());
@@ -747,7 +775,7 @@ class QueryBuilder{
      *
      * @param string $className tipo deseado, por defecto stdClass
      *
-     * @return ?object
+     * @return object|null
      */
     public function fetch(string $className = 'stdClass'):?object{
         return $this->pdoStatement->fetchObject($className) ?: null;
@@ -770,13 +798,13 @@ class QueryBuilder{
     
     /**
      * Hace todos los pasos y recupera el resultado a modo de objeto del tipo deseado.
-     * 
+     *
      * Ideal para consultas de recuperación de datos (SELECT) con uno o cero resultados.
      *
      * @param string $className (opcional) tipo deseado, por defecto stdClass
-     * @param PDO $pdo (opcional) instancia de PDO a usar
+     * @param PDO|null $pdo (opcional) instancia de PDO a usar
      *
-     * @return ?object
+     * @return object|null
      */
     public function getAndFetch(
         string $className = 'stdClass', 
@@ -793,9 +821,9 @@ class QueryBuilder{
      * Ideal para consultas de recuperación de datos (SELECT) con uno o cero resultados.
      *
      * @param string $className (opcional) tipo deseado, por defecto stdClass
-     * @param PDO $pdo (opcional) instancia de PDO a usar
+     * @param PDO|null $pdo (opcional) instancia de PDO a usar
      *
-     * @return ?object
+     * @return object[] Resultados de la consulta como objetos.
      */
     public function getAndFetchAll(
         string $className = 'stdClass',

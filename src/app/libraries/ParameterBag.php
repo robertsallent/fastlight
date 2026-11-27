@@ -2,10 +2,9 @@
 
 /**
  * Clase para trabajar con colecciones de parámetros
- * 
- * @author Robert Sallent <robert@juegayestudia..com>
- * @since v1.2.1
  *
+ * @author Robert Sallent <robert@juegayestudia.com>
+ * @since 1.2.1
  */
 class ParameterBag{
     
@@ -14,10 +13,11 @@ class ParameterBag{
     
     
     /**
-     * Añade un parámetro a la bolsa 
-     * 
-     * @param string $key clave 
+     * Añade un parámetro a la bolsa
+     *
+     * @param string $key clave
      * @param mixed $value valor
+     * @return void
      */
     public function add(string $key, mixed $value){
         $this->parameters[$key] = $value;
@@ -26,8 +26,9 @@ class ParameterBag{
     
     /**
      * Elimina un parámetro de la bolsa
-     * 
+     *
      * @param string $key clave
+     * @return void
      */
     public function remove(string $key){
         unset($this->parameters[$key]);

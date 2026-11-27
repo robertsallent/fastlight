@@ -26,7 +26,7 @@
             	<h2>Información</h2>
             	
             	<p>A continuación se muestra el listado de <b>tests</b> disponibles en la carpeta 
-            	<span class='path'><?= TEST_FOLDER ?></span> y que se pueden
+            	<span class='path'>src/test</span> y que se pueden
             	ejecutar simplemente haciendo clic sobre el nombre del fichero. 
             	Continenen explicaciones y ejemplos, así que <b class='maxi'>os servirán como ejemplo</b> para comprender
             	algunos de los mecanismos del <i>framework</i>.</p> 
@@ -38,7 +38,7 @@
             	<h3>Añadiendo tests</h3>
             	
             	<p>Para crear vuestros propios tests, tan solo tenéis que añadir el fichero <i>PHP</i> con la prueba
-            	   a realizar en la carpeta <span class='path'><?= TEST_FOLDER ?></span>.</p>
+            	   a realizar en la carpeta <span class='path'>src/test</span>.</p>
         
             	<h3>Consideraciones:</h3>
             	<ul>
@@ -65,7 +65,7 @@
             	   
             	<p>Solamente se comparten <b>por 
             	motivos docentes</b>. A producción 
-            	<b class="uppercase maxi">no subiremos</b> la carpeta <span class='path'><?= TEST_FOLDER ?></span>,
+            	<b class="uppercase maxi">no subiremos</b> la carpeta <span class='path'>src/test</span>,
             	 el controlador <i>TestController</i> ni la carpeta <span class='path'>mvc/views/test</span>. 
             	También podemos eliminar el enlace desde el panel del administrador.</p>
         	</section>

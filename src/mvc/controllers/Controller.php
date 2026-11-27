@@ -13,6 +13,13 @@ abstract class Controller{
     
     /** @var Request|null $request objeto Request con los datos de la petición. */
     protected ?Request $request = null;
+
+    /**
+     * Permite excluir de las estadísticas las operaciones con URLs sensibles.
+     *
+     * @var bool
+     */
+    protected bool $trackVisits = true;
     
        
     
@@ -21,15 +28,16 @@ abstract class Controller{
         $this->request = request();
         
         // si hay que almacenar estadísticas de visitas para las URLs
-        if(SAVE_STATS)
+        if($this->trackVisits && SAVE_STATS)
             Stat::saveOrIncrement($this->request->url);   
     }
     
       
     /**
      * Setter para la propiedad $request
-     * 
+     *
      * @param Request $request
+     * @return void
      */
     public final function setRequest(Request $request){
         $this->request = $request;
@@ -38,8 +46,8 @@ abstract class Controller{
        
     /**
      * Getter para la propiedad Request
-     * 
-     * @return Request 
+     *
+     * @return Request|null
      */
     public final function getRequest():?Request{
         return $this->request;
@@ -48,8 +56,9 @@ abstract class Controller{
        
     /**
      * Compara el token CSRF que recibe con el guardado en sesión.
-     * 
-     * @param string $token token CSRF.
+     *
+     * @param string|null $token token CSRF.
+     * @return void
      */
     public function checkCsrfToken(?string $token = null){
         CSRF::check($token);   
@@ -60,7 +69,7 @@ abstract class Controller{
     /**
      * Permite exportar listados de entidades a distintos formatos.
      *
-     * @param string $model nombre del modelo del que se pretenden exportar datos.
+     * @param string|null $model nombre del modelo del que se pretenden exportar datos.
      * @param string $format formato de exportación
      * @param bool $download intenta forzar la descarga del fichero con los resultados de la exportación.
      * @param string $orderField campo de ordenación para los resultados.

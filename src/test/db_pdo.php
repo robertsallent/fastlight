@@ -52,7 +52,8 @@
         como <b>segundo parámetro el tipo de entidad</b> al que queremos
         mapear los resultados.</p>
         
-        <?php class Product extends Model{} ?>
+        <?php /** Modelo de producto usado en este ejemplo. */
+class Product extends Model{} ?>
         
         <p>Recuperando el producto 2 a modo de <i>Product</i>.</p>
         <p><code>$product = DBPDO::select("SELECT * FROM products WHERE id = 2", 'Product')</code></p>

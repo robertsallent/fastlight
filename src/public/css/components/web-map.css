@@ -1,0 +1,67 @@
+/* Mapa de recursos de la portada. Los colores se toman del tema activo. */
+.web-map{
+	padding: clamp(1rem, 3vw, 2rem);
+	border-block-start: 1px solid var(--border-color-light);
+	background-color: var(--bg-color);
+	color: var(--font-color);
+}
+
+.web-map h2{
+	margin: 0 0 1rem;
+	font-size: 1.25rem;
+}
+
+.web-map-groups,
+.web-map-links{
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.web-map-groups{
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 1.25rem clamp(1rem, 3vw, 2rem);
+}
+
+.web-map-group{
+	min-width: 0;
+	padding-block-start: .65rem;
+	border-block-start: 2px solid var(--primary-bg-color);
+}
+
+.web-map-group h3{
+	margin: 0 0 .5rem;
+	font-size: 1rem;
+}
+
+.web-map-links li{
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+
+.web-map-links li + li{
+	margin-block-start: .25rem;
+}
+
+.web-map a{
+	text-decoration: underline;
+	text-underline-offset: .18em;
+}
+
+.web-map a:focus-visible{
+	outline: 2px solid currentColor;
+	outline-offset: 3px;
+}
+
+@media screen and (max-width: 850px){
+	.web-map-groups{
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media screen and (max-width: 450px){
+	.web-map-groups{
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

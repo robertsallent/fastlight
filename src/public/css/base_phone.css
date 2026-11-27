@@ -11,6 +11,23 @@
 .pc{display: none !important;}
 .phone{display: initial !important;}
 
+#login-bar .login-name {
+	display: none;
+}
+
+#login-bar .login-initial {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 1.9rem;
+	height: 1.9rem;
+	padding-inline: 0.25rem;
+	border-radius: 0.3rem;
+	background: var(--primary-bg-color);
+	color: white;
+	vertical-align: middle;
+}
+
 .w50, .w75, .w100 { width: 100% }
 .p1, .p2, .p4, .p4, .p5{ padding: 10px }
 
@@ -137,17 +154,6 @@ form label{
 }
 
 
-/* Grid lists ------------------------------------------ */
-.grid-list span.span1, 
-.grid-list span.span2,
-.grid-list span.span3,
-.grid-list span.span4,
-.grid-list span.span5,
-.grid-list span.span6,
-.grid-list span.span7,
-.grid-list span.span8{	grid-column: span 1;}
-
-
 
 /* ------------------------ MODALES Y MENSAJES -------------------------  */
 .success-message, .error-message, .warning-message{
@@ -223,17 +229,6 @@ figure.card{
 }
 
 
-
- /* ------------------------------ MAPA WEB --------------------------------*/
- 
- .web-map>ul.flex-container{
-	padding: 5px;
-	display: initial;
-}
-
-.web-map>ul>li{
-	margin-bottom: 1.2rem;
-}
 
 /* ------------------------------- FOOTER  -------------------------------  */
 .footer{

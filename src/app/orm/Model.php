@@ -2,33 +2,33 @@
 
 /**
  * Model
- * 
- * Clase base para todos los modelos. Implementa las operaciones 
+ *
+ * Clase base para todos los modelos. Implementa las operaciones
  * genéricas del CRUD y el método __toString().
  * También dispone de métodos para recuperar las entidades relacionadas 1 a N
  * y automatiza las tareas del CRUD, permitiendo que los modelos estén vacíos.
- * 
+ *
  * Las propiedades de configuración para los modelos son:
  * protected static string $table: para configurar el nombre de la tabla en la BDD.
- * protected static array $jsonFields: para indicar los campos JSON que se deben 
+ * protected static array $jsonFields: para indicar los campos JSON que se deben
  * convertir automáticamente en arrays PHP.
  *
  * Última revisión 27/04/2026
- * 
+ *
  * @author Robert Sallent <robert@fastlight.org>
- * @since v0.1.0
- * @since v0.9.2 añadido belongsToAny() y hasAny()
- * @since v1.4.1 añadido el método whereExactMatch()
- * @since v1.7.0 añadido el método groupBy()
- * @since v1.7.3 añadido el método clear()
- * @since v1.7.8 el método getTable() pasa a ser público
- * @since v1.7.8 añadido el método isNotNull()
- * @since v1.8.0 se puede indicar la propiedad estática $fillable en las clases del modelo
- * @since v1.8.0 se puede usar el método create() tanto para crear como para actualizar
- * @since v1.8.7 se implementa el método validate() de forma genérica
- * @since v2.2.2 se añade los métodos getNext() y getPrevious()
- * @since v2.6.5 se añaden los métodos toXML(), toJSON(), toCSV(), allToJSON(), filteredToJSON()
- * @since v2.13.1 se añaden los métodos whereIsNull() y whereIsNotNull()
+ * @since 0.1.0
+ * @since 0.9.2 añadido belongsToAny() y hasAny()
+ * @since 1.4.1 añadido el método whereExactMatch()
+ * @since 1.7.0 añadido el método groupBy()
+ * @since 1.7.3 añadido el método clear()
+ * @since 1.7.8 el método getTable() pasa a ser público
+ * @since 1.7.8 añadido el método isNotNull()
+ * @since 1.8.0 se puede indicar la propiedad estática $fillable en las clases del modelo
+ * @since 1.8.0 se puede usar el método create() tanto para crear como para actualizar
+ * @since 1.8.7 se implementa el método validate() de forma genérica
+ * @since 2.2.2 se añade los métodos getNext() y getPrevious()
+ * @since 2.6.5 se añaden los métodos toXML(), toJSON(), toCSV(), allToJSON(), filteredToJSON()
+ * @since 2.13.1 se añaden los métodos whereIsNull() y whereIsNotNull()
  */
 
 #[\AllowDynamicProperties]
@@ -153,7 +153,7 @@ abstract class Model{
     /**
      * Recupera la entidad con el id siguiente a la actual
      *
-     * @return Model la instancia o null si no existe
+     * @return Model|null la instancia o null si no existe
      */
     public function getNext():?Model{
         
@@ -180,7 +180,7 @@ abstract class Model{
     /**
      * Recupera la entidad con el id anterior al actual
      *
-     * @return Model la instancia o null si no existe
+     * @return Model|null la instancia o null si no existe
      */
     public function getPrevious():?Model{
         
@@ -197,10 +197,10 @@ abstract class Model{
     
     
     /**
-     * Permite crear o actualizar una entidad a partir de un array asociativo y la guarda en BDD. 
-     * 
+     * Permite crear o actualizar una entidad a partir de un array asociativo y la guarda en BDD.
+     *
      * Ejemplo para guardar:
-     * 
+     *
      * Perro::create([
      *      'nombre' => request()->post('nombre'),
      *      'raza'   => request()->post('raza'),
@@ -208,37 +208,37 @@ abstract class Model{
      * ]);
      *
      *
-     * Ejemplo para actualizar: 
-     * 
+     * Ejemplo para actualizar:
+     *
      * Perro::create([
      *      'nombre' => request()->post('nombre'),
      *      'raza'   => request()->post('raza'),
      *      'peso'   => floatval(request()->post('peso'));
      * ], request()->post('id'));
-     *  
-     * 
-     * Puede ser PELIGROSO si se usa en combinación con alguno de los métodos que recuperan 
-     * los inputs de la Request en un array asociativo (por request()->posts()). 
-     * 
+     *
+     *
+     * Puede ser PELIGROSO si se usa en combinación con alguno de los métodos que recuperan
+     * los inputs de la Request en un array asociativo (por request()->posts()).
+     *
      * Si hacemos User::create($request->posts()) crearemos un usuario a partir de los campos
      * del formulario de registo que llegan por POST en un solo paso, no tendremos que tomar
-     * los campos uno a uno. Esto puede parecer ventajoso, pero nos exponemos a que inyecten 
-     * datos adicionales  a la BDD. Siguiendo el ejemplo, inyectar un campo "roles" con valor 
-     * "['ROLE_ADMIN']" provocaría que esa persona que se estaba registrando lo haga como 
-     * administrador. 
-     * 
-     * Para evitar eso, se ha implementado una PROTECCIÓN: solamente se mapearán 
+     * los campos uno a uno. Esto puede parecer ventajoso, pero nos exponemos a que inyecten
+     * datos adicionales  a la BDD. Siguiendo el ejemplo, inyectar un campo "roles" con valor
+     * "['ROLE_ADMIN']" provocaría que esa persona que se estaba registrando lo haga como
+     * administrador.
+     *
+     * Para evitar eso, se ha implementado una PROTECCIÓN: solamente se mapearán
      * los campos indicados en la propiedad estática $fillable de la clase del modelo.
-     * Por ejemplo el modelo User no permite la asignación masiva sobre el campo roles, puesto 
+     * Por ejemplo el modelo User no permite la asignación masiva sobre el campo roles, puesto
      * que no está incluido en la propiedad estática $fillable.
-     * 
+     *
      * // en la clase User:
      * protected static $fillable = ['nombre','email','telefono','password'];
-     * 
+     *
      * @param array $data lista de propiedades de la entidad a modo de array asociativo.
-     * @param int si se trata de una actualización, id del objeto a actualizar
+     * @param int|null $id si se trata de una actualización, id del objeto a actualizar
      * @param bool $validate permite indicar si queremos aplicar la validación de la entidad automáticamente o no
-     * 
+     *
      * @return object la instancia del modelo creada.
      */
     public static function create(
@@ -300,10 +300,10 @@ abstract class Model{
 
     
     /**
-     * Alias de all(). 
-     * 
-     * @deprecated en la versión 0.8.7. Se mantiene por compatibilidad con versiones anteriores.
-     * 
+     * Alias de all().
+     *
+     * @deprecated 0.8.7 Se mantiene por compatibilidad con versiones anteriores.
+     *
      * @param int $limit límite de resultados (para paginación).
      * @param int $offset desplazamiento (para paginación).
      *
@@ -320,10 +320,10 @@ abstract class Model{
     
     /**
      * Recupera una entidad concreta a partir de su identificador único.
-     *  
+     *
      * @param int $id identificador único de la entidad a recuperar.
-     * 
-     * @return object|NULL un objeto del tipo entidad o NULL si no lo encuentra.
+     *
+     * @return object|null un objeto del tipo entidad o NULL si no lo encuentra.
      */
     public static function find(int $id = 0):?object{
         $table = self::getTable(); // recupera el nombre de la tabla
@@ -341,12 +341,12 @@ abstract class Model{
     
     /**
      * Alias de find().
-     * 
-     * @deprecated en la versión 0.8.7. Se mantiene por compatibilidad con versiones anteriores.
-     * 
+     *
+     * @deprecated 0.8.7 Se mantiene por compatibilidad con versiones anteriores.
+     *
      * @param int $id identificador único de la entidad a recuperar.
-     * 
-     * @return object|NULL un objeto del tipo entidad o NULL si no lo encuentra.
+     *
+     * @return object|null un objeto del tipo entidad o NULL si no lo encuentra.
      */
     public static function getById(int $id = 0):?object{
          return get_called_class()::find($id);
@@ -355,12 +355,11 @@ abstract class Model{
     
     
     /**
-     * 
      * Recupera una entidad a partir de su identificador único o falla.
-     * 
+     *
      * @param int $id identificador único de la entidad a recuperar.
-     * @param string $message texto a mostrar en caso de no encontrar la entidad con ese identificador. 
-     * 
+     * @param string|null $message texto a mostrar en caso de no encontrar la entidad con ese identificador.
+     *
      * @throws NotFoundException si no encuentra la entidad con ese identificador.
      * @return object la entidad recuperada.
      */
@@ -578,13 +577,13 @@ abstract class Model{
     
     /**
      * Recupera entidades a partir de múltiples condiciones de filtrado.
-     * 
+     *
      * @param array $condiciones array asociativo campo => valor con las condiciones.
      * @param string $orden orden para los resultados.
      * @param string $sentido sentido ascendente o descendente.
-     * @param int $limit límite de resultados
-     * @param int $offset offset
-     * 
+     * @param int|null $limit límite de resultados
+     * @param int|null $offset offset
+     *
      * @return array lista de entidades con los filtros aplicados.
      */
     public static function where(
@@ -693,6 +692,8 @@ abstract class Model{
      * @param string $orden orden para los resultados.
      * @param string $sentido sentido ascendente o descendente.
      *
+     * @param int $limit
+     * @param int $offset
      * @return array lista de entidades con los filtros aplicados.
      */
     public static function whereExactMatch(
@@ -835,10 +836,10 @@ abstract class Model{
      * Elimina los últimos registros de una tabla en la BDD. En caso
      * de no indicar el número de registros a borrar, los borra todos: PELIGROSO!.
      *
-     * @param int $number número de errores a borrar.
+     * @param int|null $numero número de errores a borrar.
      * @param string $orderField orden a considerar.
      * @param string $order ascendente o descendente.
-     * 
+     *
      * @return int número de errores borrados.
      */
     public static function clear(
@@ -942,15 +943,15 @@ abstract class Model{
      *
      * por ejemplo para recuperar préstamos de un socio sería:
      * $socio->hasMany('Prestamo', 'idsocio', 'id');
-     * 
+     *
      * Si la clave foranea respeta el nombre 'id' + entidad, no hace falta indicarla.
      * Si la clave local (primaria) se llama 'id', no hace falta indicarla.
      * el ejemplo anterior también funcionará como $socio->hasMany('Prestamo');
-     * 
+     *
      * @param string $related tipo de entidad (clase) relacionada.
-     * @param string $foreignKey clave foránea.
+     * @param string|null $foreignKey clave foránea.
      * @param string $localKey clave local.
-     * 
+     *
      * @return array lista de entidades relacionadas
      */
     public function hasMany(
@@ -977,11 +978,11 @@ abstract class Model{
     /**
      * Comprueba si una entidad tiene relacionadas entidades de otro
      * tipo en una relación 1 a N.
-     * 
+     *
      * @param string $related tipo de entidad (clase) relacionada.
-     * @param string $foreignKey clave foránea.
+     * @param string|null $foreignKey clave foránea.
      * @param string $localKey clave local.
-     * 
+     *
      * @return bool true si existen entidades relacionadas, false en caso contrario.
      */
     public function hasAny(
@@ -1009,17 +1010,17 @@ abstract class Model{
      * Método que recupera objetos relacionados en relación 1 a N de forma inversa.
      * por ejemplo para recuperar el socio de un préstamo sería
      * $prestamo->belongsTo('Socio', 'idsocio', 'id');
-     * 
+     *
      * Si la clave foranea respeta el nombre 'id' + entidad, no hace falta indicarla.
      * Si la clave del propietario se llama 'id', no hace falta indicarla.
-     * 
+     *
      * El ejemplo anterior también funciona como $prestamo->belongsTo('Socio');
-     * 
+     *
      * @param string $related tipo de entidad (clase) relacionada.
-     * @param string $foreignKey nombre de la clave foránea
+     * @param string|null $foreignKey nombre de la clave foránea
      * @param string $ownerKey nombre de la clave primaria en la tabla del lado 1.
-     * 
-     * @return object|NULL la entidad relacionada en el lado 1. 
+     *
+     * @return object|null la entidad relacionada en el lado 1.
      */
     public function belongsTo(
         string $related,
@@ -1045,11 +1046,11 @@ abstract class Model{
     /**
      * Indica si una entidad que participa en una relación en el lado N está
      * relacionada con otra entidad en el lado 1.
-     * 
+     *
      * @param string $related tipo de entidad (clase) relacionada.
-     * @param string $foreignKey nombre de la clave foránea
+     * @param string|null $foreignKey nombre de la clave foránea
      * @param string $ownerKey nombre de la clave primaria en la tabla del lado 1.
-     * 
+     *
      * @return bool true si la entidad está vinculada a otra, false en caso contrario.
      */
     public function belongsToAny(
@@ -1075,27 +1076,26 @@ abstract class Model{
     
     /**
      * Recupera las entidades relacionadas en una relación N a N
-     * 
+     *
      * Este método calcula automáticamente:
-     * 
-     * - El nombre de la tabla intermedia, mediante la unión de los nombres de las tablas 
+     *
+     * - El nombre de la tabla intermedia, mediante la unión de los nombres de las tablas
      *   correspondientes a las entidades implicadas, en lower snake case y ordenadas alfabéticamente.
      *   Por ejemplo, para las entidades Libro y Tema, buscará la tabla libros_temas.
-     * - Los nombres de las tablas de las entidades de los extremos, siguiendo los mismos criterios 
+     * - Los nombres de las tablas de las entidades de los extremos, siguiendo los mismos criterios
      *   que los otros métodos de esta clase.
-     * - Las claves foráneas, haciendo id concatenado con el nombre de la entidad en minúsculas. 
-     * - Las claves primarias se llamarán por defecto id. 
-     * 
+     * - Las claves foráneas, haciendo id concatenado con el nombre de la entidad en minúsculas.
+     * - Las claves primarias se llamarán por defecto id.
+     *
      * Este comportamiento se puede cambiar mediante parámetros del método.
      *
-     * 
      * @param string $related entidad relacionada
-     * @param string $intermediateTable nombre de la tabla intermedia
-     * @param string $foreign1 nombre de la clave foránea relacionada con la entidad actual
-     * @param string $foreign2 nombre de la clave foránea relacionada con la entidad externa
+     * @param string|null $intermediateTable nombre de la tabla intermedia
+     * @param string|null $foreign1 nombre de la clave foránea relacionada con la entidad actual
+     * @param string|null $foreign2 nombre de la clave foránea relacionada con la entidad externa
      * @param string $owner1 nombre de la clave primaria de la entidad actual
      * @param string $owner2 nombre de la clave primaria de la entidad externa
-     * 
+     *
      * @return array lista de entidades externas relacionadas
      */
     public function belongsToMany(
@@ -1211,13 +1211,13 @@ abstract class Model{
     
     /**
      * Convierte a XML la entidad actual
-     * 
+     *
      * Tiene dependencias con la librería XML
-     * 
+     *
      * @param string $root etiqueta para el elemento raíz
-     * @param string $name etiqueta para el elemento actual
+     * @param string|null $name etiqueta para el elemento actual
      * @param string $namespace espacio de nombres
-     * 
+     *
      * @return string una cadena de texto con la entidad pasada a XML
      */
     public function toXML(

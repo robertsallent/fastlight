@@ -62,11 +62,10 @@ class LoginController extends Controller{
         
         // recupera el password, no se sanea para no cambiar los caracteres 
         // especiales por otros ni eliminar los espacios de los extremos. 
-        // TODO: sustituir el mecanismo de encriptado por otro más seguro (bcrypt)
-        $password = md5($_POST['password']);   
+        $password = $_POST['password'] ?? null;
               
         // recupera el usuario con los datos enviados desde el formulario de LogIn
-        $identificado = User::authenticate($user, $password); 
+        $identificado = is_string($password) ? User::authenticate($user, $password) : null;
         
         // si la identificación no es correcta...
         if(!$identificado){

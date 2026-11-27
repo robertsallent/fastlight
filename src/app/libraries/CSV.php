@@ -7,9 +7,9 @@
  *
  *   Última mofidicación: 14/01/2025
  *
- *   @author Robert Sallent <robertsallent@gmail.com>
- *   
- *   @since v1.5.1
+ * @author Robert Sallent <robertsallent@gmail.com>
+ *
+ * @since 1.5.1
  */
 
 class CSV{
@@ -17,11 +17,11 @@ class CSV{
     /**
      * Codifica un array de objetos a CSV.
      *
-     * @param array $datos lista de objetos a pasar a CSV.
+     * @param array|object $datos lista de objetos a pasar a CSV.
      * @param string $fieldSeparator separador de campos, por defecto la coma.
      * @param string $entitySeparator separador de entidades, por defecto el salto de línea
      * @param bool $columnHeaders permite indicar si queremos una primera fila con los nombres de los campos
-     * 
+     *
      * @return string el texto con los datos codificados en CSV.
      */
     public static function encode(
@@ -72,7 +72,7 @@ class CSV{
      * @param bool $columnHeaders permite indicar si están indicados los nombres de los campos,
      * si no lo estuvieran, los nombres de las propiedades serían genéricos.
      *
-     * @return array el listado de objetos recuperados.
+     * @return object Datos decodificados de la entrada CSV.
      */
     
     public static function decode(

@@ -1,15 +1,14 @@
 <?php
 
-/** DatabaseException 
+/**
+ * DatabaseException
  *
- * Para distinguir las excepciones producidas en las operaciones con la base de datos.
+ * Clase base de los fallos de conexión y consulta a la base de datos.
  *
  * Última revisión: 23/03/2025
- * 
+ *
  * @author Robert Sallent <robertsallent@gmail.com>
- * @since v0.9.0
+ * @since 0.9.0
  */
 
 class DatabaseException extends FastLightException{}
-    
-    

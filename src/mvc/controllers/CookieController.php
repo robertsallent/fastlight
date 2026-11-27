@@ -1,14 +1,15 @@
 <?php
 
-/** CookieController
+/**
+ * CookieController
  *
  * Implementa el mecanismo de "aceptar cookies".
  *
  * Última revisión: 24/09/2025
- * 
+ *
  * @author Robert Sallent <robert@fastlight.org>
- * @since v1.2.2
- * @since v2.0.9 añadido método policy(), que carga la vista con la política de cookies.
+ * @since 1.2.2
+ * @since 2.0.9 añadido método policy(), que carga la vista con la política de cookies.
  */
 
 class CookieController extends Controller{

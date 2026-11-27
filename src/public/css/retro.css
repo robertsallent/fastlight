@@ -1,421 +1,387 @@
-/* 
-	FICHERO CON ESTILO RETRO
-	
-	Autor: Robert Sallent
-	Última revisión: 27/03/2023
-*/
+@charset "UTF-8";
 
+/*
+ * Tema Retro de FastLight
+ * Autor: Robert Sallent
+ *
+ * Comparte la estructura de Base y aplica una estética de imprenta a
+ * las superficies, la tipografía y los controles.
+ */
+@import url("base.css");
 
-@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@200;400&display=swap');
-@import 'base.css';
+:root{
+	color-scheme: light;
+	--retro-serif: Georgia, "Times New Roman", serif;
+	--retro-display: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+	--retro-gutter: clamp(.75rem, 2.6vw, 2rem);
+	--retro-ink: #32261e;
+	--retro-rule: #9c7855;
+	--retro-frame: #d8c5a5;
 
+	/* Papel, tinta y tintas secundarias de la plantilla. */
+	--bg-color: #fbf4e6;
+	--main-bg-color: #f0e3cd;
+	--font-color: #30251c;
+	--border-color: #b59b79;
+	--border-color-light: #d7c4a7;
+	--shadow-color: rgb(57 35 20 / 18%);
+	--font-shadow-color: rgb(57 35 20 / 20%);
+	--a-color: #7c3028;
+	--code-color: #63332b;
+	--selected-bg-color: #e9d5b5;
 
-/* éxito y error */
-.success{
-	background-color: #efe;
-	color: #363;
+	--primary-bg-color: #75352b;
+	--primary-font-color: #fff8e9;
+	--primary-soft-color: #904539;
+	--secondary-bg-color: #465439;
+	--secondary-font-color: #fff8e9;
+	--secondary-soft-color: #536641;
+	--alternative-bg-color: #5d4532;
+
+	--th-bg-color: var(--alternative-bg-color);
+	--th-font-color: var(--primary-font-color);
+	--td-odd-bg-color: var(--bg-color);
+	--td-even-bg-color: #f3e6d0;
+	--tfoot-bg-color: #6a4b36;
+	--tfoot-font-color: var(--primary-font-color);
+	--form-bg-color: #f8edda;
+	--input-bg-color: #fffaf0;
+	--footer-bg-color: var(--retro-ink);
+	--modal-bg-color: rgb(42 30 22 / 68%);
+
+	--success-bg-color: #3b563a;
+	--success-font-color: var(--primary-font-color);
+	--success-btn-color: var(--success-bg-color);
+	--success-btn-hover-color: #4c6745;
+	--warning-bg-color: #6e4c1e;
+	--warning-font-color: var(--primary-font-color);
+	--warning-btn-color: var(--warning-bg-color);
+	--warning-btn-hover-color: #835d29;
+	--danger-bg-color: #842e30;
+	--danger-font-color: var(--primary-font-color);
+	--danger-btn-color: var(--danger-bg-color);
+	--danger-btn-hover-color: #9b3c3d;
 }
 
-.warning{
-	background-color: #ffe;
-	color: #663;
+/* Marco de la página y cabecera con el grabado de Retro. */
+html{
+	background: repeating-linear-gradient(135deg, #e7d9c1 0 3px, #ebdec8 3px 6px);
 }
 
-.error{
-	background-color: #fee;
-	color: #633;
-}
-
-p.error, p.success{
-	padding: 20px;
-}
-
-div.error, div.success, div.warning{
-	padding: 20px;
-}
-
-div.mensajeExito, div.mensajeError, div.mensajeWarning{
-	position: fixed;
-	margin: 0px;
-	top: 0px;
-	left: 0px;
-	background-color: rgba(120, 120, 120, 0.8);
-	width: 100vw;
-	min-height: 100vh;
-	padding: 15%;
-	z-index: 10;
-	text-align: center;
-}
-
-div.mensajeExito h2{
-	color: #090;
-	margin-bottom: 40px;
-}
-
-div.mensajeError h2{
-	color: #900;
-	margin-bottom: 40px;
-}
-
-div.mensajeWarning h2{
-	color: #990;
-	margin-bottom: 40px;
-}
-
-div.mensajeExito>div, div.mensajeError>div, div.mensajeWarning>div{
-	padding: 50px;
-	border-radius: 10px;
-	margin: auto;
-	font-size: 1.2em;
-}
-
-div.mensajeExito a:hover, div.mensajeError a:hover, div.mensajeWarning a:hover{
-	text-decoration: underline;
-}
-
-div.mensajeExito>div{
-	color: #060;
-	background-color: #cfc;
-	border: solid 5px #060;
-}
-
-div.mensajeError>div{
-	color: #600;
-	background-color: #fcc;
-	border: solid 5px #600;
-}
-
-div.mensajeWarning>div{
-	color: #660;
-	background-color: #ffc;
-	border: solid 5px #660;
-}
-
-
-
-/* distintos elementos */
-h1, h2, h3{
-	margin-top: 1rem;
-	margin-bottom: 1.5rem;
-}
-
-p{
-	margin-bottom: 1.1rem;
-}
-
-a{
-	color: inherit;
-	text-decoration: none;
-}
-
-img{
-	filter: grayscale(100);
-}
-
-
-/* estructura de la página */
 body{
-	padding: 20px;
-	font-family: Oswald, arial, verdana, helvetica;
-	width: 100%;	
-	margin: 20px auto;
+	width: min(88rem, calc(100% - 2rem));
+	margin: clamp(.5rem, 2vw, 1.5rem) auto;
+	background-color: var(--bg-color);
+	border: 1px solid var(--retro-rule);
+	box-shadow: 0 .25rem 1.25rem var(--shadow-color);
+	font-family: var(--retro-serif);
+}
+
+h1, h2, h3, h4{
+	font-family: var(--retro-display);
+}
+
+#access-bar, .breadcrumbs{
+	padding-inline: var(--retro-gutter);
+	background-color: var(--td-even-bg-color);
+}
+
+body > header.primary{
+	gap: clamp(.5rem, 2vw, 1.5rem);
+	align-items: center;
+	justify-content: space-between;
+	padding: clamp(1.25rem, 4vw, 3rem) var(--retro-gutter);
+	border-block: 4px double var(--retro-rule);
+	background: linear-gradient(105deg, #f8ebd3 25%, rgb(248 235 211 / 78%) 100%),
+		url("../images/template/header_retro.jpg") center / cover;
+}
+
+body > header.primary hgroup{
+	flex: 1 1 12rem;
+	min-width: 0;
+}
+
+body > header.primary h1{
+	margin: 0;
+	font-size: clamp(1.85rem, 5vw, 4.25rem);
+	line-height: 1.05;
+	letter-spacing: -.045em;
+	overflow-wrap: anywhere;
+}
+
+body > header.primary h1 .small{
+	color: var(--primary-bg-color);
+	font-size: .82em;
+	font-style: italic;
+	letter-spacing: -.03em;
+}
+
+body > header.primary p{
+	margin: .55rem 0 0;
+	font-style: italic;
+}
+
+body > header.primary p:empty{
+	display: none;
+}
+
+body > header.primary figure{
+	flex: 0 1 clamp(3.25rem, 12vw, 6.5rem);
+	min-width: 0;
+	padding: .4rem;
+	border: 3px double var(--retro-rule);
+	background-color: var(--bg-color);
+}
+
+body > header.primary img,
+.page-footer figure img{
+	vertical-align: middle;
+	filter: grayscale(1) sepia(.25) contrast(1.1);
+}
+
+#main-menu, .menu, .page-footer{
+	background: var(--footer-bg-color);
+}
+
+#main-menu{
+	border-bottom: 4px double var(--retro-rule);
+}
+
+.menu li a:hover{
+	background-color: var(--bg-color);
+	color: var(--primary-bg-color);
+}
+
+#main-menu .menu li + li{
+	border-top-color: var(--retro-rule);
+}
+
+.breadcrumbs{
+	border-bottom: 1px solid var(--border-color);
 }
 
 main{
-	padding: 20px;	
-	margin: 20px auto;
-	border: solid 2px black;
-	border-radius: 10px;
-	background-color: #eee;
-}
-
-main a{
-	color: #666;
-}
-
-main a:hover{
-	text-decoration: underline;
+	margin: 0;
+	padding-inline: var(--retro-gutter);
 }
 
 section{
-	padding: 20px;
+	border: 1px solid var(--border-color-light);
+	border-radius: 0;
+	box-shadow: none;
 }
 
-.flex-container>section:not(:first-of-type){
-	border-left: dashed 2px black;
+section:target{
+	border-color: var(--primary-soft-color);
 }
 
-
-/* header y footer principales */
-body>header{
-	padding:10px;
-	background-image: url(../images/template/header_retro.jpg);
+section:target h2{
+	color: var(--primary-bg-color);
 }
 
-body>header figure{
-	max-width: 100px;
-	background-color: rgba(255,255,255,0.7);
-	border: solid 2px black;
-	border-radius: 50%;
-	margin-right: 20px;
-}
-
-body>header img{
-	width: 100%;
-	vertical-align: middle;
-}
-
-body>header hgroup{
-	margin: auto 0;
-}
-
-body>header h1{
-	color: white;
-	text-shadow: 0px 0px 8px black;
-	font-size: 4rem;
-	background-color: transparent;
-}
-
-body>header h1 .small{
-	font-size: 2.5rem;
-}
-
-body>header h2{
-	font-size: 1.5rem;
-}
-
-body>footer{
-	text-align: right;
-	padding: 20px;
-	background-color: black;
-	color: white;
-	background-image: url(../images/template/header_retro.jpg);
-}
-
-body>footer a{
-	font-style: italic;
-	font-size: 1.05rem;
-	color: #ddd;
-}
-
-
-body>footer img{
-	height: 40px;
-	width: 40px;
-	margin-right: 10px;
-	vertical-align: middle;
-}
-
-
-body>footer img :last-of-type{
-	height: 40px;
-	width: 40px;
-	margin-right: 10px;
-	vertical-align: middle;
-}
-
-body>footer a:last-of-type img{
-	background-color: white;
-}
-
-
-body>header, body>footer{
-	border-bottom: solid 2px lightgrey;
-	border-top: solid 2px lightgrey;
-}
-
-/* formulario de login */
-#login{
-	min-width: 500px;
-	border: solid 1px black;
-	background-color: lightgrey;
-	padding: 20px;
-	border-radius: 10px;
-	text-align: center;
-}
-
-/* paginador */
-
-.paginator-links .current{
-	background-color: white;
-	color: grey;
-}
-
-
-/* Barra de navegación */
-.menu{
-	padding: 10px;
-	background: #666;
-	color: white;
-}
-
-.menu li{
-	text-align: center;
-	display: inline-block;
-	list-style-type: none;
-}
-
-.menu li a{
-	display: block;
-	padding: 10px 20px;
-	margin: 0px;
-	transition: 0.2s;
-}
-.menu li a:hover{
-	background-color: white;
-	color: #006;
-}
-
-.menu li:not(:first-of-type){
-	border-left: dotted 3px white;
-}
-
-/* migas */
-nav.breadcrumbs li{
-	list-style-type: none;
-	display: inline-block;
-	padding: 10px 5px;
-}
-
-nav.breadcrumbs li a:hover{
+main :is(p, li, dd) > a:not([class*="button"], .action-icon, .social-icon),
+.page-footer p > a{
 	text-decoration: underline;
+	text-underline-offset: .18em;
 }
 
-nav.breadcrumbs li:not(:last-of-type):after{
-	content: " >> ";
+.page-footer{
+	padding-inline: var(--retro-gutter);
+	border-top: 4px double var(--retro-rule);
+	border-radius: 0;
 }
 
-nav.breadcrumbs li:last-of-type{
-	font-weight: bold;
+.page-footer figure{
+	background-color: var(--bg-color);
+	border-radius: 0;
 }
 
-
-/* formularios */
-form{
-	padding: 5px;
-	margin: 5px auto;
+body .footer > div{
+	background-color: var(--td-even-bg-color);
 }
 
-form.filtro{
-	background-color: #eee;
-	padding: 10px;
-}
-
-label{
-  display: inline-block;
-  min-width: 80px; 
-  margin: 10px;
-  font-style: italic;
-}
-
-input, select, textarea{
-	padding: 6px 10px;
-}
-
-textarea{
-	vertical-align: text-top;
-	resize: none;
-	min-width: 300px;
-	min-height: 200px;
-}
-
-/* botones */
-.button, a{
-	font-size: 1rem;
-}
-
-.button{
-	color: white;
-	border: solid 2px rgb(80, 80, 80);
-	padding: 6px 20px;
-	margin: 6px;
-	border-radius: 5px;
-	background-color: black;
-	white-space: nowrap;
-	display: inline-block;
-	cursor: pointer;
-}
-
-.button:hover{
-	background-color: grey;
-}
-
-.buttonLight{
-	color: white;
-	border: solid 2px rgb(80, 120, 180);
-	padding: 4px 12px;
-	border-radius: 5px;
-	background-color: lightgrey;
-	display: inline-block;
-	cursor: pointer;
-}
-
-.buttonLight:hover{
-	background-color: white;
-}
-
-/* tablas */
-.table{
-	border: solid 1px grey;
-	width: 100%;
-	margin: 5px auto;
+/* Filetes de imprenta para listados, tarjetas y bloques de lectura. */
+.grid-list, .table, .table :is(th, td), .content-card,
+figure.card, .code-block, .code-execution, .debug-panel, .debug-data{
+	border-radius: 0;
 }
 
 .table th{
-	color: white;
-	background-color: grey;
-	padding: 10px;
-	font-size: 1.2rem;
-	text-align: left;
+	font-family: var(--retro-serif);
 }
 
-.table tr:nth-of-type(odd){
-	background-color: white;
+.table tfoot td{
+	color: var(--tfoot-font-color);
 }
 
-.table tr:nth-of-type(even){
-	background-color: #eee;
+.card-header{
+	background: var(--primary-bg-color);
 }
 
-.table tr, table td{
-	padding: 8px;
+figure.card{
+	background: var(--bg-color);
+	border: 1px solid var(--border-color);
 }
 
-/* paginador*/
-.paginator-stats{
-	text-align: right;
+.code-block .comment{
+	color: var(--success-bg-color);
 }
 
-.paginator-links{
-	text-align: center;
+.code-execution{
+	background: var(--retro-ink);
+	color: var(--primary-font-color);
 }
 
-/* listas genéricas */
-ul.listado li, ol.listado li{
-	margin: 10px 0px 5px 20px;
-	
+.paginator-links .current{
+	background: var(--selected-bg-color);
 }
 
-/* imágenes */
-.cover-mini{
-	width: 100%;
-	max-width: 80px;
-	max-height: 120px;
+/* Controles rectos y botones con una sombra breve, como en un impreso. */
+form, .form, form fieldset, .form fieldset, #login{
+	min-width: 0;
+	border-radius: 0;
 }
 
-.cover{
-	width: 100%;
-	max-width: 280px;
-	max-height: 400px;
-	margin: 10px;
+form, .form{
+	box-shadow: none;
 }
 
-/* Mapa */
-#mapa{
-	width: 100%;
-	min-height: 360px;
+input, select, textarea{
+	max-width: 100%;
+	border-color: var(--retro-rule);
+	border-radius: 0;
+	font-family: inherit;
+	color: var(--font-color);
+	accent-color: var(--primary-bg-color);
 }
 
-body>footer{
-	background: black;
+textarea{
+	min-width: 0;
+}
+
+input::placeholder, textarea::placeholder{
+	color: #745e4a;
+	opacity: 1;
+}
+
+:is(.button, .button-light, .button-success, .button-success-light,
+	.button-warning, .button-warning-light, .button-danger, .button-danger-light){
+	border: 1px solid transparent;
+	border-radius: 0;
+	box-shadow: 2px 2px 0 var(--retro-frame);
+	font-family: var(--retro-serif);
+}
+
+.button{
+	background: var(--primary-bg-color);
+}
+
+.button:hover{
+	background: var(--primary-soft-color);
+}
+
+:is(.button-light, .button-success-light, .button-warning-light, .button-danger-light){
+	border-color: currentColor;
+	background-color: var(--bg-color);
+	outline: none;
+}
+
+.password-wrapper [aria-pressed="true"]{
+	background: var(--footer-bg-color);
+}
+
+/* Avisos sobre papel claro, con la tinta correspondiente a cada estado. */
+.success{
+	--retro-alert-ink: var(--success-bg-color);
+	--retro-alert-paper: #e8ebd7;
+}
+
+.warning{
+	--retro-alert-ink: var(--warning-bg-color);
+	--retro-alert-paper: #f5e7c8;
+}
+
+.error, .danger{
+	--retro-alert-ink: var(--danger-bg-color);
+	--retro-alert-paper: #f3dfd7;
+}
+
+:is(.success, .warning, .error, .danger){
+	background-color: var(--retro-alert-paper);
+	color: var(--retro-alert-ink);
+}
+
+:is(p, div):is(.success, .warning, .error, .danger):not(.message, :has(> .debug-report)),
+section.danger:not(.error, .warning, .success, .message, :has(> .debug-report)){
+	border-inline-start: 3px solid currentColor;
+	padding: .7rem 1rem;
+}
+
+.message{
+	border: 3px double var(--retro-rule);
+	border-radius: 0;
+	background: var(--form-bg-color);
+	color: var(--font-color);
+}
+
+.modal .message .message-icon{
+	border: 2px solid currentColor;
+	color: var(--retro-alert-ink, var(--primary-bg-color));
+}
+
+.modal .message .button{
+	background: var(--retro-alert-ink, var(--primary-bg-color));
+	color: var(--primary-font-color);
+	outline: none;
+}
+
+.modal .message .button:hover{
+	background: var(--selected-bg-color);
+	color: var(--retro-alert-ink, var(--primary-bg-color));
+}
+
+/* El filtro conserva las medidas y los puntos de ruptura del componente. */
+:root .list-filter-dialog{
+	border: 3px double var(--retro-rule);
+	border-radius: 0;
+}
+
+:root .list-filter-fields :is(input, select){
+	border-radius: 0;
+}
+
+:is(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+:root .list-filter :focus-visible,
+:root .message .button:focus-visible{
+	outline: 2px solid var(--primary-bg-color);
+	outline-offset: 2px;
+}
+
+#main-menu :focus-visible, .page-footer :focus-visible{
+	outline-color: #fac88a;
+}
+
+.password-wrapper :focus-visible{
+	outline-offset: -3px;
+}
+
+@media (min-width: 451px){
+	.menu li + li{
+		border-inline-start: 1px solid var(--retro-rule);
+	}
+}
+
+@media (max-width: 450px){
+	body{
+		width: 100%;
+		border-inline: 0;
+	}
+
+	main .flex-container > :is(section, div, figure){
+		min-width: min(var(--min-width), 100%);
+	}
+
+	.content-card{
+		min-width: min(260px, 100%);
+	}
 }

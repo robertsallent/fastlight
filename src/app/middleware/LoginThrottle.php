@@ -9,11 +9,10 @@
  * Este middleware se ejecuta en todas las rutas, pero
  * solamente actúa cuando detecta el formulario de login.
  *
- * @author Robert Sallent <robert@fastlight.org>
- * @since v2.15.0
- * 
  * Última revisión: 10/10/2026
- * 
+ *
+ * @author Robert Sallent <robert@fastlight.org>
+ * @since 2.15.0
  */
 class LoginThrottle{
 

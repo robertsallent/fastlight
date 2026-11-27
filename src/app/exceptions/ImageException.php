@@ -10,5 +10,6 @@
  * @since v2.0.4
  */
 
+/** Indica un error al leer, generar o transformar una imagen. */
 class ImageException extends FastLightException{}
 

@@ -15,6 +15,11 @@
 class Retro extends Base{
     
     // ficheros CSS para usar con este template
+    /**
+     * Hojas de estilo de la plantilla retro, agrupadas por dispositivo.
+     *
+     * @var array<string, string|null>
+     */
     protected array $css = [
         'standard'  => '/css/retro.css',
         'tablet'    => '/css/base_tablet.css',
@@ -24,6 +29,13 @@ class Retro extends Base{
     
     
     // retorna el header
+    /**
+     * Genera la cabecera de la página con la presentación de la plantilla retro.
+     *
+     * @param string|null $title
+     * @param string|null $subtitle
+     * @return string
+     */
     public function header(
         ?string $title = NULL,
         ?string $subtitle = NULL
@@ -31,7 +43,7 @@ class Retro extends Base{
         return "
             <header class='primary flex-container gap2'>
                 <hgroup class='flex6'>
-            	  <h1>$title <span class='small'>en ".APP_NAME."</span></h1>
+            	  <h1>$title <span class='small'>".APP_NAME."</span></h1>
                   <p>".($subtitle ?? '')."</p>
                 </hgroup>  
                 <figure class='flex1 derecha p2'>

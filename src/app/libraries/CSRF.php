@@ -1,21 +1,20 @@
 <?php
 
-/*
- *   Clase: CSRF
- * 
- *   Gestiona la creación y validación de tokens CSRF para proteger los formularios
- *   de ataques de falsificación de solicitudes entre sitios (Cross-Site Request Forgery).
- * 
- *   Autor: Robert Sallent <robert@fastlight.org>
- * 
- *   Última modificación: 10/10/2026
+/**
+ * Protege los formularios frente a la falsificación de solicitudes entre sitios.
  *
- * 
-*/
-
+ * Genera tokens CSRF y los compara con el token guardado en sesión.
+ *
+ * Última modificación: 10/10/2026
+ * @author Robert Sallent <robert@fastlight.org>
+ */
 class CSRF{
     
-    // crea un nuevo token CSRF y lo guarda en sesión
+    /**
+     * Genera un token CSRF de 256 bits y lo guarda en sesión.
+     *
+     * @return string Token generado en hexadecimal.
+     */
     public static function create():string{
         
         // genera un token criptográficamente seguro de 256 bits
@@ -28,7 +27,14 @@ class CSRF{
     }
     
     
-    // método que compara el token que se le pasa con el guardado en sesión
+    /**
+     * Comprueba que el token recibido coincide con el que se guarda en sesión.
+     *
+     * @param string|null $token Token recibido. Si es null, se busca en los datos POST.
+     * @param bool $forget Indica si se elimina el token tras validarlo.
+     * @return void
+     * @throws CsrfException Si falta el token o su valor no coincide.
+     */
     public static function check(
         ?string $token = null,
         bool $forget   = false
@@ -57,7 +63,11 @@ class CSRF{
     }
     
     
-    // método que añade un token CSRF al formulario
+    /**
+     * Genera el campo oculto del formulario con el token de la sesión.
+     *
+     * @return string Campo input de tipo hidden.
+     */
     public static function createInput(): string{
     
         // si ya hay un token en sesión, lo recupera; si no, crea uno nuevo
@@ -70,7 +80,11 @@ class CSRF{
     }
     
     
-    // método que olvida un token CSRF
+    /**
+     * Elimina de la sesión el token CSRF actual.
+     *
+     * @return void
+     */
     public static function forget():void{
         Session::forget('csrf_token');
     }

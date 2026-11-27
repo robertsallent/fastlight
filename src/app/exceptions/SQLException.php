@@ -1,27 +1,27 @@
 <?php
 
-/** SQLException 
+/**
+ * SQLException
  *
- * Permite distinguir las excepciones producidas al realizar 
- * consultas SQL contra la base de datos.
+ * Indica que ha fallado la ejecución de una consulta SQL.
+ *
+ * Cuando PDO lanza una excepción, queda accesible mediante getPrevious().
  *
  * Última revisión: 23/03/2025
- * 
+ *
  * @author Robert Sallent <robertsallent@gmail.com>
- * 
- * @since v1.8.0 nuevo método errorMessage()
+ *
+ * @since 1.8.0 nuevo método errorMessage()
  */
 
-class SQLException extends FastLightException{
+class SQLException extends DatabaseException{
     
     /**
      * Recupera el último mensaje de error a través de la conexión con la BDD.
-     * 
-     * @return ?string el mensaje enviado por el SGDB.
+     *
+     * @return string|null el mensaje enviado por el SGDB.
      */
     public function errorMessage():?string{
         return DB::errorMessage();
     }
 }
-    
-    

@@ -1,13 +1,14 @@
 <?php
 
-/** UploadedFile
+/**
+ * UploadedFile
  *
  * Para trabajar con ficheros subidos vía POST.
  *
  * Última mofidicación: 15/05/2024.
  *
  * @author Robert Sallent <robertsallent@gmail.com>
- * @since v0.9.1
+ * @since 0.9.1
  */
 
 class UploadedFile extends File{
@@ -118,7 +119,7 @@ class UploadedFile extends File{
      * Guarda un fichero subido en su ubicación definitiva, con el nombre que queramos.
      *
      * @param string $folder carpeta de destino.
-     * @param string $name nombre del fichero, NULL mantiene el nombre original.
+     * @param string|null $name nombre del fichero, NULL mantiene el nombre original.
      * @param bool $returnFullRoute permite seleccionar si el método debe retornar la ruta entera o solamente el nombre del fichero.
      *
      * @throws UploadException si se puede mover el fichero a su ubicación definitiva.
@@ -146,10 +147,12 @@ class UploadedFile extends File{
     }   
     
     /**
-     * Genera un nuevo nombre para el fichero.  
-     * 
-     * @param sting $prefix prefijo para el nuevo nombre.
+     * Genera un nuevo nombre para el fichero.
+     *
+     * @param string $prefix prefijo para el nuevo nombre.
+     * @param string $extension
      * @param bool $moreEntropy añade más entropía al nombre generado.
+     * @return void
      */
     public function newName(
         string $prefix='',

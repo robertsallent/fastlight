@@ -12,39 +12,39 @@ class Paginator{
     
     // los valores de estas propiedades deben ser pasados al paginador a través del constructor
     
-    /** @var $page página actual */
+    /** @var int página actual */
     private int $page; 
     
-    /** @var $limit número de registros por página */
+    /** @var int número de registros por página */
     private int $limit;
     
-    /** @var $total número total de resultados */
+    /** @var int número total de resultados */
     private int $total;      
     
-    /** @var $url URL que estamos paginando */
+    /** @var string URL que estamos paginando */
     private string $url;    
     
-    /** @var $lang URL idioma para los mensajes (en, es, ca) */
+    /** @var string Código de idioma de los mensajes de paginación. */
     private string $lang;
     
     // estas propiedades contienen valores calculados por el paginador
    
-    /** @var $pages total de páginas */
+    /** @var int total de páginas */
     private int $pages;
     
-    /** @var $previous número de la página anterior */
+    /** @var int|null número de la página anterior */
     private ?int $previous;
     
-    /** @var $next número de la página siguiente */
+    /** @var int|null número de la página siguiente */
     private ?int $next;
     
-    /** @var $offset desplazamiento a la hora de recuperar los resultados a mostrar */
+    /** @var int desplazamiento a la hora de recuperar los resultados a mostrar */
     private int $offset;
     
     
     // estas propiedades son configurables
     
-    /** @var $langs lista de idiomas para el paginador */
+    /** @var array<string, string[]> lista de idiomas para el paginador */
     private static array $langs = [
         'ca' => ['Anterior','Següent', 'Primera', 'Última'],
         'es' => ['Anterior', 'Siguiente', 'Primera', 'Última'],
@@ -138,10 +138,10 @@ class Paginator{
     
     /**
      * Getter para la propiedad $previous
-     * 
+     *
      * Retorna el número de la página anterior o NULL si no la hay
-     * 
-     * @return int|NULL
+     *
+     * @return int|null
      */
     public function getPrevious():?int{
         return $this->previous;
@@ -150,10 +150,10 @@ class Paginator{
     
     /**
      * Getter para la propiedad $next
-     * 
+     *
      * Retorna el número de la página siguiente o NULL si no la hay
-     * 
-     * @return int|NULL
+     *
+     * @return int|null
      */
     public function getNext():?int{
         return $this->next;

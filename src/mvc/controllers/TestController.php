@@ -1,36 +1,38 @@
 <?php
 
-/** TestController
+/**
+ * TestController
  *
  * Controlador para realizar pruebas en la aplicación.
- * 
+ *
  * Los test se realizan en la carpeta de test y coinciden en nombre
  * con el segundo parámetro de la URL.
- * 
+ *
  * Por ejemplo:
  * la URL /test/usuarios  ejecutará el fichero en test/usuarios.php
  *
  * Se permite el uso de subcarpetas mediante guiones en la URL
- * 
+ *
  * Por ejemplo:
  * la URL /test/models-libro ejecutará el fichero en test/models/libro.php
- * 
+ *
  * Última revisión: 21/07/2025
- * 
+ *
  * @author Robert Sallent <robertsallent@gmail.com>
- * 
- * @since v1.4.0 se ha eliminado el Template y el css específicos de test, ya no son necesarios
- * @since v1.9.8 se comprueba que el sistema de test esté habilitado (config.php).
+ *
+ * @since 1.4.0 se ha eliminado el Template y el css específicos de test, ya no son necesarios
+ * @since 1.9.8 se comprueba que el sistema de test esté habilitado (config.php).
  */
     
 class TestController extends Controller{
     
     /**
      * Carga el test que llega por parámetro.
-     * 
+     *
      * @param string $method operación a ejecutar (nombre del fichero en la carpeta tests).
      * @param array $arguments parámetros adicionales, sin uso por el momento.
-     * 
+     *
+     * @return Response
      * @throws NotFoundException si no encuentra el fichero.
      */
     public function __call(

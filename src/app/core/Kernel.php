@@ -2,15 +2,15 @@
 
 /**
  * Clase de la que heredan las clases del núcleo como App o Api.
- * 
+ *
  * Última revisión: 31/05/2026
- * 
+ *
  * @author Robert Sallent <robert@fastlight.org>
- * 
- * @since v0.9.3
- * @since v2.6.0 método runPipeline() para la ejecución de middleware
- * @since v2.11.1 se guarda una referencia a la Request.
- * @since v2.11.1 el método boot() se ha renombrado a handle()
+ *
+ * @since 0.9.3
+ * @since 2.6.0 método runPipeline() para la ejecución de middleware
+ * @since 2.11.1 se guarda una referencia a la Request.
+ * @since 2.11.1 el método boot() se ha renombrado a handle()
  */
 
 abstract class Kernel{

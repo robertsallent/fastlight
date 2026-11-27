@@ -1,23 +1,23 @@
 <?php 
 
 /**
-  *  Upload
-  *  
-  *  Nos facilitará la tarea de subir ficheros haciendo todas las comprobaciones necesarias.
-  *  
-  *  Esta clase ha sido marcada como obsoleta en el Framework FastLight porque desde la
-  *  versión 0.9.1 usa la combinación de las clases Request y UploadedFile para realizar 
-  *  las operaciones aquí presentes.
-  *  
-  *  Aún así se mantiene esta clase para la realización de distintos ejemplos docentes 
-  *  en los cursos de PHP y desarrollo de aplicaciones web.
-  *  
-  *  Última mofidicación: 05/04/24
-  *  
-  *  @author Robert Sallent <robertsallent@gmail.com>
-  *  @since v0.1.0
-  *  @deprecated
-  */
+ *  Upload
+ *
+ *  Nos facilitará la tarea de subir ficheros haciendo todas las comprobaciones necesarias.
+ *
+ *  Esta clase ha sido marcada como obsoleta en el Framework FastLight porque desde la
+ *  versión 0.9.1 usa la combinación de las clases Request y UploadedFile para realizar
+ *  las operaciones aquí presentes.
+ *
+ *  Aún así se mantiene esta clase para la realización de distintos ejemplos docentes
+ *  en los cursos de PHP y desarrollo de aplicaciones web.
+ *
+ *  Última mofidicación: 05/04/24
+ *
+ * @author Robert Sallent <robertsallent@gmail.com>
+ * @since 0.1.0
+ * @deprecated
+ */
         
 
 class Upload{       

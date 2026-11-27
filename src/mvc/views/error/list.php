@@ -6,6 +6,8 @@
                 "Listado de errores en tiempo de ejecución"
             ) ?>           
             <?= $template->css() ?>
+            <link rel="stylesheet" href="/css/components/filter-dialog.css">
+            <script src="/js/components/filter-dialog.js" defer></script>
     	</head>
     	
     	<body>

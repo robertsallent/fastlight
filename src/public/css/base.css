@@ -733,13 +733,22 @@ dd{
 .grid-list-header, .grid-list-item {
   display: grid;
   align-items: center;
-  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  /* Cada celda ocupa las columnas que indica su span, con el mismo ancho por columna. */
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   padding: 12px 16px;
   border-bottom: 1px solid var(--border-color);
 }
 
-.grid-list-item span{
+form.grid-list-item{
+	min-width: 0;
+	margin: 0;
+	border-inline: 0;
+}
+
+.grid-list-header > span, .grid-list-item > span{
 	padding: 5px;
+	overflow-wrap: anywhere;
 }
 
 .grid-list span.span1{	grid-column: span 1;}
@@ -1042,7 +1051,8 @@ td form{
   min-width: 0;
 }
 
-.password-wrapper a{
+.password-wrapper a,
+.password-wrapper button{
 	display: inline-block;
 	width: 30px;
 	text-align: center;
@@ -1050,7 +1060,8 @@ td form{
 	margin: 0px;
 }
 
-.password-wrapper a img{
+.password-wrapper a img,
+.password-wrapper button img{
 	width: 100%;
 	vertical-align: middle;
 }
@@ -1064,31 +1075,6 @@ td form{
 
 #login{
 	min-width: var(--min-width);
-}
-
-
-/* Formulario para realizar búsquedas filtradas (en el Template) ------------ */
-
-#filtro{
-	padding: 8px;
-	margin: 5px auto;
-	border: 1px solid var(--border-color);
-	border-radius: 5px;
-	box-shadow: 0 0 0 transparent;
-	background-color: var(--form-bg-color);
-}
-
-#filtro select+input[type='radio']{
-	margin-left: 8px;
-}
-
-#filtro label{
-	min-width: 0px;
-	width: auto;
-}
-
-#filterFormButton{
-	margin: 0px 10px;
 }
 
 
@@ -1144,6 +1130,10 @@ body{
 	text-align: right;
 	font-size: 0.9rem;
 	padding: 0;
+}
+
+.login-initial {
+	display: none;
 }
 
 #login-bar img{
@@ -1337,29 +1327,6 @@ main{
 	margin: 0 0 1%;
 	overflow: auto;
 	background-color: var(--main-bg-color);
-}
-
-
-/* Mapa web --------------------------------------------------------*/
-.web-map{
-	padding: 10px 4%;
-	margin: 0 auto;
-	font-size: 1.3em;
-	background-color: transparent;
-}
-
-.web-map h2{
-	font-size: 1em;
-	margin: 0 0 0.5em;
-}
-
-.web-map ul{
-	margin: 0 1%;
-}
-
-.web-map li{
-	margin: 0.35em;
-	font-size: 0.8em;
 }
 
 
@@ -1614,6 +1581,200 @@ div.http-error{
 .error{
 	background-color: var(--danger-bg-color);
 	color: var(--danger-font-color);
+}
+
+/* Las secciones de aviso toman un matiz del estado sobre el fondo del tema. */
+section.error{
+	--section-status-color: var(--danger-bg-color);
+	--section-status-symbol: "×";
+}
+
+section.warning{
+	--section-status-color: var(--warning-bg-color);
+	--section-status-symbol: "!";
+}
+
+section.success{
+	--section-status-color: var(--success-bg-color);
+	--section-status-symbol: "✓";
+}
+
+section:is(.error, .warning, .success):not(:has(> .debug-report)){
+	position: relative;
+	min-block-size: 3.5rem;
+	padding-block: .9rem;
+	padding-inline: 3.35rem 1rem;
+	border: 1px solid color-mix(in srgb, var(--section-status-color) 18%, var(--border-color));
+	border-inline-start-width: 3px;
+	border-inline-start-color: color-mix(in srgb, var(--section-status-color) 45%, var(--border-color));
+	background-color: color-mix(in srgb, var(--section-status-color) 8%, var(--bg-color));
+	color: var(--font-color);
+	box-shadow: none;
+}
+
+section:is(.error, .warning, .success):not(:has(> .debug-report))::before{
+	/* El icono acompaña al texto del aviso y se omite en la lectura accesible. */
+	content: var(--section-status-symbol) / "";
+	position: absolute;
+	inset-block-start: .9rem;
+	inset-inline-start: .75rem;
+	display: grid;
+	place-items: center;
+	inline-size: 1.8rem;
+	block-size: 1.8rem;
+	border: 1px solid currentColor;
+	border-radius: 50%;
+	background-color: color-mix(in srgb, var(--section-status-color) 15%, var(--bg-color));
+	color: color-mix(in srgb, var(--section-status-color) 28%, var(--font-color));
+	font: 700 1rem / 1 system-ui, sans-serif;
+}
+
+/* Informe de depuración. Las variables se adaptan al tema activo. */
+.error:has(> .debug-report) {
+	background: transparent;
+	color: inherit;
+	padding: 0;
+}
+
+.error:has(> .debug-report) > h2 {
+	display: none;
+}
+
+.debug-report {
+	display: grid;
+	gap: 0.85rem;
+	min-width: 0;
+	color: var(--font-color);
+}
+
+.debug-panel {
+	background: var(--bg-color);
+	border: 1px solid var(--border-color);
+	border-radius: 8px;
+	box-shadow: 0 2px 6px var(--shadow-color);
+	min-width: 0;
+}
+
+.debug-report-header {
+	padding: clamp(1rem, 3vw, 1.75rem);
+	min-width: 0;
+}
+
+.debug-report-header h2 {
+	margin: 0 0 0.65rem;
+}
+
+.debug-error-type {
+	display: inline-block;
+	margin: 0;
+	padding: 0.25rem 0.65rem;
+	border-radius: 4px;
+	background: var(--danger-bg-color);
+	color: var(--danger-font-color);
+	overflow-wrap: anywhere;
+}
+
+.debug-error-message {
+	margin: 0.85rem 0 0;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.debug-panel > summary {
+	padding: 0.8rem 1rem;
+	border-radius: 7px;
+	background: var(--primary-bg-color);
+	color: var(--primary-font-color);
+	font-weight: bold;
+	cursor: pointer;
+}
+
+.debug-panel[open] > summary {
+	border-end-start-radius: 0;
+	border-end-end-radius: 0;
+}
+
+.debug-panel > summary:hover {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+.debug-panel > summary:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: -4px;
+}
+
+.debug-panel-body {
+	padding: clamp(0.85rem, 2.5vw, 1.35rem);
+}
+
+.debug-fields {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+	gap: 0.65rem;
+	margin: 0;
+}
+
+.debug-fields > div,
+.debug-trace > li {
+	padding: 0.55rem 0.75rem;
+	background: var(--main-bg-color);
+	border-radius: 4px;
+	overflow-wrap: anywhere;
+}
+
+.debug-fields dt {
+	font-weight: bold;
+	font-style: normal;
+	margin: 0;
+}
+
+.debug-fields dt::after {
+	content: none;
+}
+
+.debug-fields dd {
+	margin: 0.15rem 0 0;
+}
+
+.debug-panel-body h3 {
+	margin: 1rem 0 0.45rem;
+	font-size: 1rem;
+}
+
+.debug-panel-body > .debug-payload:first-child > h3 {
+	margin-top: 0;
+}
+
+.debug-trace {
+	margin: 0;
+	padding-inline-start: 2rem;
+}
+
+.debug-trace > li + li {
+	margin-top: 0.4rem;
+}
+
+.debug-trace > li > span {
+	display: block;
+	margin-top: 0.2rem;
+	font-size: 0.9em;
+}
+
+.debug-data {
+	margin: 0;
+	padding: 0.7rem 0.85rem;
+	max-height: 22rem;
+	overflow: auto;
+	background: var(--main-bg-color);
+	border: 1px solid var(--border-color);
+	border-radius: 4px;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.debug-report code {
+	color: inherit;
 }
 
 .danger{

@@ -11,15 +11,18 @@
  */
 class Base{
     
-    /** Lista de ficheros CSS para usar con este template 
-     * 
-     *    Se pueden añadir o quitar entradas sin problema. 
-     *    
-     *    Si tienes otros templates que hereden de éste, puedes redefinir la propiedad 
-     *    para usar otras hojas de estilo diferentes. 
-     *    
-     *    Puede ser útil que tus ficheros CSS importen éstos (si así  lo quieres). 
-     * */
+    /**
+     * Lista de ficheros CSS para usar con este template
+     *
+     *    Se pueden añadir o quitar entradas sin problema.
+     *
+     *    Si tienes otros templates que hereden de éste, puedes redefinir la propiedad
+     *    para usar otras hojas de estilo diferentes.
+     *
+     *    Puede ser útil que tus ficheros CSS importen éstos (si así  lo quieres).
+     *
+     * @var array
+     */
     protected array $css = [
         'standard'  => '/css/base.css',         // hoja de estilo para PC
         'tablet'    => '/css/base_tablet.css',  // hoja de estilo para tablet
@@ -29,13 +32,16 @@ class Base{
     
     
     
-    /** Media queries para cargar los distintos ficheros CSS.
-     * 
+    /**
+     * Media queries para cargar los distintos ficheros CSS.
+     *
      *  Puedes añadir o quitar entradas sin problema, reescribirlas o bien cambiar
      *  los rangos de resolución para los distintos tipos de pantalla.
-     *  
+     *
      *  Adaptar al gusto.
-     *  */
+     *
+     * @var array
+     */
     protected array $mediaQueries = [
         'standard'  => 'screen',
         'tablet'    => 'screen and (max-width: 850px)',
@@ -52,10 +58,11 @@ class Base{
     /**
      * Coloca las etiquetas META, el título y el favicon de la web
      *
-     * @param string $titulo texto para el elemento TITLE de la página
-     * @param string $descripcion descripción para la meta description
-     * @param ?string $imagen imagen a mostrar en redes (por ejemplo FaceBook) si se enlaz la página desde ellas
-     * @param string $autor autor del sitio web
+     * @param string $title texto para el elemento TITLE de la página
+     * @param string $description descripción para la meta description
+     * @param string|null $image imagen a mostrar en redes (por ejemplo FaceBook) si se enlaz la página desde ellas
+     * @param string $author autor del sitio web
+     * @return void
      */
     public function metaData(
         string $title,
@@ -173,13 +180,21 @@ class Base{
         // en caso de que el usuario sí esté identificado
         }else{
             $user = Login::user(); // recupera el usuario
+            $name = htmlspecialchars($user->displayname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            preg_match('/\A\s*+(\X)/u', $user->displayname, $matches);
+            $initial = $matches[1] ?? '?';
+            $initial = function_exists('mb_convert_case')
+                ? mb_convert_case($initial, MB_CASE_UPPER_SIMPLE, 'UTF-8')
+                : strtoupper($initial);
+            $initial = htmlspecialchars($initial, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
             
             // pone el texto "Bienvenido usuario" con un enlace a su home
             $html .= "
                 <div class='right' id='login-bar'>
                     <span class='pc'>Bienvenido</span>
-                    <a class='negrita' href='/User/home' title='Acceder al espacio personal'>
-                        $user->displayname
+                    <a class='negrita' href='/User/home' title='Acceder al espacio personal' aria-label='Espacio personal de $name'>
+                        <span class='login-name' aria-hidden='true'>$name</span>
+                        <span class='login-initial' aria-hidden='true'>$initial</span>
                     </a>
                     <span class='pc cursiva'>&lt;$user->email&gt;</span>";
                                 
@@ -213,10 +228,10 @@ class Base{
     
     /**
      * Genera el HTML con el header principal de la página.
-     * 
-     * @param string $title título a mostrar, por defecto será el nombre de la aplicación.
-     * @param string $subtitle subtítulo a mostrar.
-     * 
+     *
+     * @param string|null $title título a mostrar, por defecto será el nombre de la aplicación.
+     * @param string|null $subtitle subtítulo a mostrar.
+     *
      * @return string HTML con el header principal de la página.
      */
     public function header(
@@ -361,6 +376,11 @@ class Base{
      * BOTÓN DE IMPRIMIR
      *****************************************************************************/
     
+    /**
+     * Genera el control que abre el cuadro de impresión del navegador.
+     *
+     * @return string
+     */
     public function printButton(){
         return "<p class='no-print'>
     				<span class='pc'>Puedes imprimir esta página haciendo clic en el botón de impresión<span>
@@ -377,8 +397,7 @@ class Base{
      *****************************************************************************/
 
     /**
-     * 
-     * @param string $type
+     * @param string|null $type
      * @return string
      */
     public function showMessage(?string $type = 'message'):string{
@@ -446,16 +465,23 @@ class Base{
     /* ****************************************************************************
      * FILTROS DE BÚSQUEDA
      *****************************************************************************/
+
+    /**
+     * Genera un identificador distinto para cada diálogo de la vista.
+     *
+     * @var int
+     */
+    private int $filterDialogCount = 0;
     
     /**
-     * Coloca el formulario para realizar filtros o para quitarlos
+     * Coloca el diálogo de búsqueda y las acciones del listado.
      *
      * @param array $fields array asociativo de campos para el desplegable "buscar en" pares de nombre a mostrar => nombre del campo
      * @param array $orders array asociativo de campos para el desplegable "ordenar por" pares de nombre a mostrar => nombre del campo
      * @param string $selectedField opción seleccionada por defecto en el desplegable "buscar en"
      * @param string $selectedOrder opción seleccionada por defecto en el desplegable "ordenar por"
-     * @param ?Filter $filter filtro aplicado (si lo hubiera)
-     * @param ?string $action URL a la que enviar el formulario, por defecto se hace la petición a la misma URL
+     * @param Filter|null $filter filtro aplicado (si lo hubiera)
+     * @param string|null $action URL a la que enviar el formulario, por defecto se hace la petición a la misma URL
      *
      * @return string HTML resultante
      */
@@ -467,21 +493,22 @@ class Base{
         ?Filter $filter       = null,
         ?string $action       = null,
     ){
-        return empty($filter) ?
-            $this->filterForm($fields, $orders, $selectedField, $selectedOrder, $action):
-            $this->removeFilterForm($filter, $action);
+        if($filter === null)
+            return $this->filterForm($fields, $orders, $selectedField, $selectedOrder, $action);
+
+        return $this->renderFilterDialog($fields, $orders, $selectedField, $selectedOrder, $action, $filter);
     }
     
     
     /**
-     * Retorna el HTML para los formularios de filtrado de resultados.
-     * 
+     * Retorna el diálogo de búsqueda con los valores iniciales del listado.
+     *
      * @param array $fields lista de campos para el desplegable con el campo de búsqueda.
      * @param array $orders lista de campos para el desplegable con el orden de los resultados.
      * @param string $selectedField campo seleccionado por defecto en el desplegable con los campos de búsqueda.
      * @param string $selectedOrder campo seleccionado por defecto en el desplegable con los campos de ordenación.
-     * @param string $action URL donde se enviará el formulario de búsqueda.
-     * 
+     * @param string|null $action URL donde se enviará el formulario de búsqueda.
+     *
      * @return string HTML con el formulario de búsqueda.
      */
     public function filterForm(
@@ -491,69 +518,86 @@ class Base{
         string $selectedOrder = '',
         ? string $action      = NULL, 
     ){
-        
-        $html = "<search>";
-        
-        $html .= "<p class='info'>Busca con el
-                  <a class='button-light phone100' onclick=\"filtro.classList.toggle('hidden')\">formulario de búsqueda</a></p>";
-        
-        $html .= "<form method='POST' id='filtro' class='right hidden' action='".($action ?? URL::get())."'>";
-       
-        $html .= "<label>Buscar</label>";
-        $html .= "<input type='search' name='_texto' placeholder='texto'> ";
-        
-        $html .= "<label class='pc'>en</label>";
-        $html .= "<select name='_campo'>";
-        
-        foreach($fields as $nombre=>$valor){
-            $html .= "<option value='$valor' ";
-            $html .= $selectedField == $nombre ? 'selected' : '';
-            $html .= ">$nombre</option>";
-        }
-        
-        $html .= "</select>";
-        
-        $html .= "<label>ordenado por</label>";
-        $html .= "<select name='_campoOrden'>";
-        
-        foreach($orders as $nombre=>$valor){
-            $html .= "<option value='$valor' ";
-            $html .= $selectedOrder == $nombre ? 'selected' : '';
-            $html .= ">$nombre</option>";
-        }
-        
-        return $html."</select>
-                    <label class='pc'>sentido</label>
-    				<select name='_sentidoOrden'>
-                        <option value='ASC'>Ascendente</option>
-    				    <option value='DESC'>Descendente</option>
-                    </select>
-    				<input id='filterFormButton' class='button-light phone75' type='submit' name='_filtrar' value='Filtrar'>
-    			</form>
-            </search>";
+        return $this->renderFilterDialog($fields, $orders, $selectedField, $selectedOrder, $action, null);
     }
-    
-    
-    
-    
+
+
     /**
-     * Genera el HTML con el formulario para quitar un filtro de búsqueda.
-     * 
-     * @param Filter $filtro objeto Filter con el filtro aplicado.
-     * @param string $action URL a la que se debe enviar el formulario. Normalmente será a la misma operación de listado en la que nos encontramos.
-     * 
+     * Prepara los datos del parcial para aplicar un filtro nuevo o editar el activo.
+     *
+     * @param array $fields Campos que se pueden buscar.
+     * @param array $orders Campos que se pueden ordenar.
+     * @param string $selectedField Campo de búsqueda inicial.
+     * @param string $selectedOrder Campo de ordenación inicial.
+     * @param string|null $action Destino del formulario. Con null se usa la URL actual.
+     * @param Filter|null $filter Filtro que se está editando, si existe.
+     * @return string
+     */
+    private function renderFilterDialog(
+        array $fields,
+        array $orders,
+        string $selectedField,
+        string $selectedOrder,
+        ?string $action,
+        ?Filter $filter
+    ):string{
+        $id = 'list-filter-'.++$this->filterDialogCount;
+        $formAction = $action ?? URL::get();
+        $title = $filter ? 'Editar filtro' : 'Buscar y filtrar';
+        $removeForm = $filter ? $this->removeFilterForm($filter, $formAction) : '';
+        $text = $filter?->text ?? '';
+
+        // Los valores guardados prevalecen sobre los que define el listado por defecto.
+        $selects = [
+            '_campo' => [
+                'label' => 'Buscar en',
+                'options' => $fields,
+                'selected' => $filter?->field ?? ($fields[$selectedField] ?? ''),
+            ],
+            '_campoOrden' => [
+                'label' => 'Ordenar por',
+                'options' => $orders,
+                'selected' => $filter?->orderField ?? ($orders[$selectedOrder] ?? ''),
+            ],
+            '_sentidoOrden' => [
+                'label' => 'Sentido',
+                'options' => ['Ascendente' => 'ASC', 'Descendente' => 'DESC'],
+                'selected' => $filter?->order ?? 'ASC',
+            ],
+        ];
+
+        ob_start();
+        try{
+            require __DIR__.'/../mvc/views/components/filter-dialog.php';
+            return ob_get_contents();
+        }finally{
+            ob_end_clean();
+        }
+    }
+
+
+    /**
+     * Genera el botón para quitar un filtro y el resumen de los valores aplicados.
+     *
+     * @param Filter $filter filtro aplicado.
+     * @param string|null $action URL donde se enviará el formulario.
+     *
      * @return string
      */
     public function removeFilterForm(
         Filter $filter,
         ?string $action = NULL
     ){
-        
-        return "<form id='filtro' class='derecha' method='POST' action='".($action ?? URL::get())."'>
-					<label class='long'>$filter</label>
-					<input id='filterFormButton' class='button-light' style='display:inline' type='submit' 
-					       name='_quitarFiltro' value='Quitar filtro'>
-				</form>";
+        $formAction = $action ?? URL::get();
+        $direction = $filter->order === 'ASC' ? 'ascendente' : 'descendente';
+
+        ob_start();
+        try{
+            require __DIR__.'/../mvc/views/components/filter-dialog-remove.php';
+            return ob_get_contents();
+        }finally{
+            ob_end_clean();
+        }
     }
     
     

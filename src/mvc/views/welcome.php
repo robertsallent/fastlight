@@ -6,6 +6,7 @@
                 "Página de inicio del framework PHP FastLight"
         ) ?>           
         <?= $template->css() ?>
+		<link rel="stylesheet" media="screen" href="/css/components/web-map.css">
 		
 		<!-- JS -->
 		<script src="/js/TextReader.js"></script>
@@ -29,14 +30,15 @@
             		<p>
             			<a href="https://github.com/robertsallent/fastlight">FastLight</a>
             			es un <b>framework PHP</b> rápido y ligero para desarrollar 
-            			<b>aplicaciones web</b> y <b>APIs RESTFUL</b>.
+            			<b>aplicaciones web</b> y <b>APIs RESTFUL</b> 
+						(mediante el proyecto <a href="https://github.com/robertsallent/fastlightapi">FastLightapi</a>).
             		</p>
             		
             		<p>Está <b>pensado para docencia</b>, con lo que incorpora las 
         		   	 características  esenciales para desarrollo de una aplicación web rápida, sólida y fiable, pero no
-        			  incluye algunas funcionalidades complejas que desarrollamos en clase (pero que encontraréis en la documentación). </p>
+        			  incluye algunas funcionalidades complejas que desarrollamos en clase (pero que encontraréis en la documentación).</p>
         			      		       
-        		    <p>Su modo de empleo está inspirado en <code>Laravel</code> (aunque sus ancestros
+        		    <p>Su modo de empleo actual está inspirado en <code>Laravel</code> (aunque sus ancestros
         		       se inspiraban en <code>CodeIgniter</code>), lo que deriva en una transición muy sencilla
         		       desde <code>FastLight</code> hacia <code>Laravel</code>, <code>Symfony</code> u otros <i>frameworks</i> 
         		       MVC sobre <code>PHP</code>.</p>	 
@@ -47,10 +49,10 @@
     		    
     		    <figure class="flex1 medium centered centered-block">
     		    	<img class="square fit with-modal" src="/images/template/phpmysql.png" 
-    		    		 alt="FastLight recomienda PHP8.2 y MySQL8"
-    		    		 title="FastLight recomienda PHP8.2 y MySQL8"
+    		    		 alt="FastLight recomienda PHP8.4 y MySQL8"
+    		    		 title="FastLight recomienda PHP8.4 y MySQL8"
     		    		 data-caption="La combinación perfecta"
-    		    		 data-description="Se recomienda PHP8.2 y MySQL8"
+    		    		 data-description="Se recomienda PHP8.4 y MySQL8"
     		    	>
     		    </figure>
 		    </section>
@@ -78,42 +80,7 @@
            </section>
 		</main>
 
-		<!-- este mapa web solamente se muestra en pantallas grandes -->
-		<nav class="web-map">  
-			<h2>Links</h2>
-			
-			<ul class="flex-container">   		
-				<li class="flex1"><a href="#">Recursos</a>
-					<ul>
-						<li><a target="_blank" href="https://github.com/robertsallent/fastlight">GitHub</a></li>
-						<li><a target="_blank" href="https://fastlight.org">Documentación oficial</a></li>
-					</ul>
-				</li>
-				
-				<li class="flex1"><a href="https://fastlight.org/Example#list">Documentación</a>
-					<ul>
-						<li><a target="_blank" href="https://fastlight.org/Example">Frontend</a></li>
-						<li><a target="_blank" href="https://fastlight.org/Backend">Backend</a></li>
-						<li><a target="_blank" href="#">Manuales PDF (TODO)</a></li>
-					</ul>
-				</li>
-				
-				<li class="flex1"><a href="#">Ejemplos de clase</a>
-					<ul>
-						<li><a target="_blank" href="https://larabikes.robertsallent.com">Larabikes (Laravel)</a></li>
-						<li><a target="_blank" href="https://symfofilms.robertsallent.com">SymfoFilms (Symfony)</a></li>
-						<li><a target="_blank" href="https://biblioteca.fastlight.org">Biblioteca (FastLight)</a></li>
-					</ul>
-				</li>
-				
-				<li class="flex1"><a href="#">Otros proyectos</a>
-					<ul>
-						<li><a target="_blank" href="https://juegayestudia.com">Juega y Estudia</a></li>
-						<li><a target="_blank" href="https://veinspercubelles.org">Veïns per Cubelles</a></li>
-					</ul>
-				</li>
-			</ul>
-		</nav>
+		<?php require __DIR__.'/components/web-map.php'; ?>
     
 		<?= $template->footer() ?>
 		<?= $template->version() ?>

@@ -2,7 +2,7 @@
 
 /** BootException 
  *
- * Para distinguir las excepciones en el proceso de arranque
+ * Indica un fallo de arranque que impide atender la petición.
  *
  * Última revisión: 23/03/2025
  * 
@@ -10,5 +10,3 @@
  */
 
 class BootException extends FastLightException{}
-    
-    

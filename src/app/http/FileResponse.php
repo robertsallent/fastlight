@@ -1,13 +1,14 @@
 <?php
 
-/** FileResponse
+/**
+ * FileResponse
  *
  * Respuestas con ficheros
  *
  * Última modificación: 25/03/2025
  *
  * @author Robert Sallent <robert@fastlight.org>
- * @since v1.5.0
+ * @since 1.5.0
  */
 
 class FileResponse extends Response{
@@ -57,6 +58,7 @@ class FileResponse extends Response{
      * Setter de file
      *
      * @param File $file nuevo fichero
+     * @return void
      */
     public function setFile(File $file){
         $this->file = $file;
