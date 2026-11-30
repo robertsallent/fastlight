@@ -1,14 +1,14 @@
 /* Mapa de recursos de la portada. Los colores se toman del tema activo. */
 .web-map{
-	padding: clamp(1rem, 3vw, 2rem);
-	border-block-start: 1px solid var(--border-color-light);
+	padding: clamp(1rem, 2vw, 1.5rem);
 	background-color: var(--bg-color);
 	color: var(--font-color);
+	font-size: 0.9rem;
 }
 
 .web-map h2{
-	margin: 0 0 1rem;
-	font-size: 1.25rem;
+	margin: 0 0 1.2rem;
+	font-size: 1.2rem;
 }
 
 .web-map-groups,
@@ -21,32 +21,36 @@
 .web-map-groups{
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
-	gap: 1.25rem clamp(1rem, 3vw, 2rem);
+	gap: 1.2rem clamp(1rem, 3vw, 2rem);
 }
 
 .web-map-group{
 	min-width: 0;
-	padding-block-start: .65rem;
-	border-block-start: 2px solid var(--primary-bg-color);
 }
 
 .web-map-group h3{
-	margin: 0 0 .5rem;
+	margin: 0 0 .6rem;
 	font-size: 1rem;
 }
 
 .web-map-links li{
-	line-height: 1.5;
+	line-height: 1.25;
 	overflow-wrap: anywhere;
 }
 
 .web-map-links li + li{
-	margin-block-start: .25rem;
+	margin-block-start: .2rem;
 }
 
 .web-map a{
-	text-decoration: underline;
-	text-underline-offset: .18em;
+	border-radius: .2rem;
+	text-decoration: none;
+}
+
+.web-map a:hover{
+	--web-map-link-hover: color-mix(in srgb, currentColor 10%, transparent);
+	background-color: var(--web-map-link-hover);
+	box-shadow: 0 0 0 .2rem var(--web-map-link-hover);
 }
 
 .web-map a:focus-visible{

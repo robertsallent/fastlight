@@ -20,16 +20,18 @@
  * @since 2.6.0 se incorpora la carga del fichero de configuración del middleware
  * @since 2.8.0 se separa la creacion de APIs RESTFUL al proyecto FastLightAPI
  * @since 2.12.0 se extrae la inicialización de la sesión a la clase App
+ * @since 3.0.0 se añade ErrorHandler
  */
 
 
 
-// Los errores de arranque se registran en el servidor hasta conocer la configuración.
+// desactiva temporalmente la salida de errores de PHP mientras FastLight carga su configuración.
 $displayErrors = ini_get('display_errors');
 ini_set('display_errors', '0');
-$configured = false;
+$configured = false; // este flag es el que usará ErrorHandler para saber si se cargó ya la configuración o no
 
 try{
+    // carga el autoload y los helpers
     require_once __DIR__.'/../app/autoload.php';
     require_once __DIR__.'/../app/helpers/helpers.php';
 

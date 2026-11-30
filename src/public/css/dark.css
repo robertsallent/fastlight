@@ -84,11 +84,10 @@
 }
 
 .page-footer{
-	background: linear-gradient(var(--primary-bg-color), var(--footer-bg-color));
+	--page-footer-icon-bg: #b5c8dd;
 }
 
-/* Las placas de los logotipos e iconos mantienen el contraste de la imagen. */
-.page-footer figure,
+/* La placa del icono mantiene el contraste con la imagen. */
 figure.readable::before{
 	background-color: #b5c8dd;
 }

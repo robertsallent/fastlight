@@ -134,12 +134,12 @@ body > header.primary figure{
 }
 
 body > header.primary img,
-.page-footer figure img{
+.page-footer-social img{
 	vertical-align: middle;
 	filter: grayscale(1) sepia(.25) contrast(1.1);
 }
 
-#main-menu, .menu, .page-footer{
+#main-menu, .menu{
 	background: var(--footer-bg-color);
 }
 
@@ -179,20 +179,16 @@ section:target h2{
 	color: var(--primary-bg-color);
 }
 
-main :is(p, li, dd) > a:not([class*="button"], .action-icon, .social-icon),
-.page-footer p > a{
+main :is(p, li, dd) > a:not([class*="button"], .action-icon, .social-icon){
 	text-decoration: underline;
 	text-underline-offset: .18em;
 }
 
 .page-footer{
 	padding-inline: var(--retro-gutter);
-	border-top: 4px double var(--retro-rule);
-	border-radius: 0;
 }
 
-.page-footer figure{
-	background-color: var(--bg-color);
+.page-footer-social a{
 	border-radius: 0;
 }
 
@@ -357,7 +353,7 @@ section.danger:not(.error, .warning, .success, .message, :has(> .debug-report)){
 	outline-offset: 2px;
 }
 
-#main-menu :focus-visible, .page-footer :focus-visible{
+#main-menu :focus-visible{
 	outline-color: #fac88a;
 }
 

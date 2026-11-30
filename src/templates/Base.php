@@ -289,12 +289,19 @@ class Base{
         
         // enlace al panel del administrador
         if(Login::oneRole(ADMIN_PANEL_ROLES))
-            $html .= "\t\t<li><a href='/Admin'>Panel del administrador</a></li>\n";
+            $html .= "\t\t<li><a href='/admin'>Panel del administrador</a></li>\n";
             
         // enlace externo a la documentación online en https://fastlight.org
         $html .= "\t\t<li>
                     <a target='_blank' class='url' href='https://fastlight.org' title='https://fastlight.org'>
                         Documentación online
+                    </a>
+            </li>\n";
+
+        // enlace externo a la API en https://docs.fastlight.org
+        $html .= "\t\t<li>
+                    <a target='_blank' class='url' href='https://docs.fastlight.org' title='https://docs.fastlight.org'>
+                        Referencia de clases
                     </a>
             </li>\n";
 
@@ -643,37 +650,35 @@ class Base{
      */
     public function footer(){
         return "
-        <footer id='main-footer' class='page-footer flex-container left drop-shadow'>
-            
-            <div class='flex4 p1'>
-                <p><a class='negrita maxi cursiva' href='https://github.com/robertsallent/fastlight'>FastLight Framework</a></p>
+        <footer id='main-footer' class='page-footer'>
+            <div class='page-footer-copy'>
+                <p><a class='page-footer-brand' href='https://github.com/robertsallent/fastlight'>FastLight Framework</a></p>
                 <p class='pc'>
                     Desarrollado por <a href='https://robertsallent.com'>
                     Robert Sallent</a> para sus cursos de desarrollo de aplicaciones web (2022 - 2026).
                 </p>
-                <p class='mini'>
+                <p class='page-footer-policy'>
                     <a href='/Cookie/policy'>Política de cookies</a>
                 </p>
             </div>
 
-            <div class='flex1 p1 m1 right'>
-                <figure class='p1 centrada drop-shadow'>
+            <ul class='page-footer-social' aria-label='Perfiles del autor'>
+                <li>
                     <a href='https://robertsallent.com' rel='author'>
-                        <img class='w100' src='/images/logos/robertsallent.png' alt='Robert Sallent'>
+                        <img src='/images/logos/robertsallent.png' alt='Robert Sallent'>
                     </a>
-                </figure>
-                <figure class='p1 centrada drop-shadow'>
+                </li>
+                <li>
                     <a href='https://www.linkedin.com/in/robert-sallent-l%C3%B3pez-4187a866'>
-                        <img class='w100' src='/images/logos/linkedin.png' alt='LinkedIn'>
+                        <img src='/images/logos/linkedin.png' alt='LinkedIn'>
                     </a>
-                </figure>
-                <figure class='p1 centrada drop-shadow'>
+                </li>
+                <li>
                     <a href='https://github.com/robertsallent'>
-                        <img class='w100' src='/images/logos/github.png' alt='GitHub'>
+                        <img src='/images/logos/github.png' alt='GitHub'>
                     </a>
-                </figure>
-            </div>
-            
+                </li>
+            </ul>
         </footer>";
     }  
     

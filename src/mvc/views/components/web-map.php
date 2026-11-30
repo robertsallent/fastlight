@@ -10,8 +10,9 @@
 		<li class="web-map-group">
 			<h3>Recursos</h3>
 			<ul class="web-map-links">
-				<li><a target="_blank" rel="noopener" href="https://github.com/robertsallent/fastlight">GitHub</a></li>
+				<li><a target="_blank" rel="noopener" href="https://github.com/robertsallent/fastlight">Repositorio en GitHub</a></li>
 				<li><a target="_blank" rel="noopener" href="https://fastlight.org">Documentación oficial</a></li>
+				<li><a target="_blank" rel="noopener" href="https://docs.fastlight.org">Referencia de clases</a></li>
 			</ul>
 		</li>
 
@@ -34,8 +35,9 @@
 		</li>
 
 		<li class="web-map-group">
-			<h3>Otros proyectos</h3>
+			<h3>Otros proyectos FastLight</h3>
 			<ul class="web-map-links">
+				<li><a target="_blank" rel="noopener" href="https://femcubelles.com">Fem Cubelles</a></li>
 				<li><a target="_blank" rel="noopener" href="https://juegayestudia.com">Juega y Estudia</a></li>
 				<li><a target="_blank" rel="noopener" href="https://veinspercubelles.org">Veïns per Cubelles</a></li>
 			</ul>
